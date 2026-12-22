@@ -236,23 +236,9 @@ callbacks. Provider credentials are private to this machine, not supplied by a
 Git checkout. Configure the server separately for its final HTTPS origin and
 register matching provider callbacks before the final evaluation.
 
-## Final verification and parallel integration
+## Puzzle sessions
 
-See [the final review report](review-readiness-2026-10-26.md) for the checked
-These.md contracts, production image/startup checks, collaborator conflicts and
-next tickets. Compare lots incrementally for review. They are delivered together
-in PR #60 targeting dev_test, including all fixture and profile fixes, so the
-workflows restricted to main/dev_test PR bases execute. Do not assume a PR
-between feature branches triggers the full backend CI.
-
-Puzzle PR #58 is now integrated from `dev_test` into PR #60. The shared
-`AccessTokenGuard` delegates to session verification and preserves `AUTH_REQUIRED`;
-`PuzzlesModule` imports the session module. Puzzle HTTP tests issue persisted
-sessions and verify logout revocation without changing progress or other sessions.
-See [the review corrections](review-fixes-2026-10-26.md) for conflict resolution,
-the OAuth regression and the combined validation results.
-
-The parallel presence branches still require coordinated integration:
-PresenceGateway must share the existing /ws transport rather than register a
-second upgrade owner, and use live sessions rather than its stateless guard.
-Those branches have not been modified by this correction.
+The shared `AccessTokenGuard` delegates to session verification and preserves
+`AUTH_REQUIRED`; `PuzzlesModule` imports the session module. Puzzle HTTP tests
+issue persisted sessions and verify logout revocation without changing progress
+or other sessions.
