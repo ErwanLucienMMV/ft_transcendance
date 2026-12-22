@@ -1,8 +1,6 @@
 # Matchmaking : API, événements et validation indépendante
 
 Tickets QA : SCRUM-450 / TEST-09, SCRUM-470 / E2E-05 et SCRUM-516 / DOC-09.
-L'inventaire Jira et la source CSV autorisée sont dans
-[sprint4-source-and-ownership.md](sprint4-source-and-ownership.md).
 
 ## Préconditions et unités
 
