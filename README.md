@@ -157,10 +157,10 @@ technical decisions are taken together at the weekly meeting (see
 
 | Member | Role(s) | Responsibilities |
 | --- | --- | --- |
-| **emaigne** (Erwan Maigne-Montamat) | Developer; shared product, planning and technical decisions | Social back end (friends, presence, private messages), matchmaking and Elo rating, daily puzzle, metrics and Grafana dashboards, backups, CI. |
-| **galmarti** | Developer; shared product, planning and technical decisions | C++ chess rules engine and computer opponent, their integration in the API (games, bots), puzzle validation. |
-| **hcombaud** (Tatoub) | Developer; shared product, planning and technical decisions | Angular front end, real-time games and spectating, OAuth and sessions, account management, progression, alerts and status page, security hardening, translations, documentation. |
-| **vcucuiet** (Vitalie) | Developer; Mostly PRs reviews, documentation help, and Q&A ingeneering |
+| **emaigne** (Erwan Maigne-Montamat) | Developer, Product Owner; shared product, planning and technical decisions | Social back end (friends, presence, private messages), matchmaking and Elo rating, daily puzzle, metrics and Grafana dashboards, backups, CI. |
+| **galmarti** | Developer, Product Manager; shared product, planning and technical decisions | C++ chess rules engine and computer opponent, their integration in the API (games, bots), puzzle validation. |
+| **hcombaud** (Tatoub) | Developer, Tech Lead; shared product, planning and technical decisions | Angular front end, real-time games and spectating, OAuth and sessions, account management, progression, alerts and status page, security hardening, translations, documentation. |
+| **vcucuiet** (Vitalie) | Developer, (Custom) Q&A engeneer; Mostly PRs reviews, documentation help, and Q&A ingeneering, Communication through networks, CI pipeline ideas|
 
 ## Project Management
 
