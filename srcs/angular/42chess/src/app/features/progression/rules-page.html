@@ -1,0 +1,138 @@
+<ng-container *transloco="let t">
+  <section class="rules-page page narrow" aria-labelledby="rules-title">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">{{ t('progression.rules.eyebrow') }}</span>
+        <h1 id="rules-title">{{ t('progression.rules.title') }}</h1>
+        <p>{{ t('progression.rules.intro') }}</p>
+      </div>
+    </header>
+
+    <section aria-labelledby="rating-rules" class="card">
+      <h2 id="rating-rules">{{ t('progression.rules.ratingTitle') }}</h2>
+      <ul>
+        <li>{{ t('progression.rules.start') }}</li>
+        <li>{{ t('progression.rules.elo') }}</li>
+        <li>
+          {{ t('progression.rules.boardStart') }}
+          <a routerLink="/leaderboard">{{ t('progression.rules.boardLink') }}</a>
+          {{ t('progression.rules.boardEnd') }}
+        </li>
+      </ul>
+    </section>
+
+    @if (failed()) {
+      <app-alert
+        ><p>{{ t('progression.rules.xpFailed') }}</p></app-alert
+      >
+    } @else if (rules(); as r) {
+      <section aria-labelledby="xp-rules" class="card">
+        <h2 id="xp-rules">{{ t('progression.rules.xpTitle') }}</h2>
+        <table>
+          <caption class="sr-only">
+            {{
+              t('progression.rules.xpCaption')
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ t('progression.rules.you') }}</th>
+              <th scope="col">XP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">{{ t('progression.rules.game') }}</th>
+              <td>{{ r.xp.game.win }} · {{ r.xp.game.draw }} · {{ r.xp.game.loss }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ t('progression.rules.botEasy') }}</th>
+              <td>{{ r.xp.bot.EASY.win }} · {{ r.xp.bot.EASY.draw }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ t('progression.rules.botMedium') }}</th>
+              <td>{{ r.xp.bot.MEDIUM.win }} · {{ r.xp.bot.MEDIUM.draw }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ t('progression.rules.botHard') }}</th>
+              <td>{{ r.xp.bot.HARD.win }} · {{ r.xp.bot.HARD.draw }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ t('progression.rules.daily') }}</th>
+              <td>{{ r.xp.puzzle.daily }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ t('progression.rules.archive') }}</th>
+              <td>{{ r.xp.puzzle.archive }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ t('progression.rules.streak') }}</th>
+              <td>
+                {{
+                  t('progression.rules.streakValue', {
+                    bonus: r.xp.streakBonusPerDay,
+                    cap: r.xp.streakBonusPerDay * r.xp.streakBonusCap,
+                  })
+                }}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">{{ t('progression.rules.achievement') }}</th>
+              <td>{{ t('progression.rules.asListed') }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>{{ t('progression.rules.gameCounts', { moves: r.xp.minimumMovesEach }) }}</li>
+          <li>{{ t('progression.rules.firstAttempt') }}</li>
+          <li>
+            {{
+              t('progression.rules.mistakes', {
+                max: r.xp.maxPuzzleMistakes,
+                full: r.xp.puzzle.daily,
+                half: half(r.xp.puzzle.daily, r.xp.hintDivisor),
+              })
+            }}
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="streak-rules" class="card">
+        <h2 id="streak-rules">{{ t('progression.rules.streakTitle') }}</h2>
+        <p>{{ t('progression.rules.streakText') }}</p>
+      </section>
+
+      <section aria-labelledby="level-rules" class="card">
+        <h2 id="level-rules">{{ t('progression.rules.levelsTitle') }}</h2>
+        <p>{{ t('progression.rules.levelsText') }}</p>
+        <ol class="levels">
+          @for (level of r.levels; track level.level) {
+            <li>
+              <strong>{{ t('progression.rules.level', { level: level.level }) }}</strong>
+              <span>{{ level.xp }} XP</span>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section aria-labelledby="achievement-rules" class="card">
+        <h2 id="achievement-rules">{{ t('progression.rules.achievementsTitle') }}</h2>
+        <ul class="achievements">
+          @for (achievement of r.achievements; track achievement.code) {
+            <li>
+              <strong>{{ name(achievement) }}</strong>
+              <span>{{ description(achievement) }}</span>
+              <small>{{
+                achievement.xp ? '+' + achievement.xp + ' XP' : t('progression.rules.badgeOnly')
+              }}</small>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else {
+      <app-empty-state [loading]="true"
+        ><p>{{ t('progression.rules.loading') }}</p></app-empty-state
+      >
+    }
+  </section>
+</ng-container>

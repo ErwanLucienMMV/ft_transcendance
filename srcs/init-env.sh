@@ -3,6 +3,7 @@
 # missing or empty (also in an older .env, e.g. one without JWT_SECRET).
 # A value already set is never changed. Run through `make env`.
 set -eu
+umask 077
 
 dir=$(dirname "$0")
 env_file="$dir/.env"
@@ -43,3 +44,4 @@ fill POSTGRES_BACKUP_PASSWORD "$(random)"
 fill JWT_SECRET "$(random)"
 fill GF_SECURITY_ADMIN_USER admin
 fill GF_SECURITY_ADMIN_PASSWORD "$(random)"
+fill ALERT_WEBHOOK_TOKEN "$(random)"

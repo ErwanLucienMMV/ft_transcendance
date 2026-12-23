@@ -48,18 +48,29 @@ describe('Game realtime routing and rooms', () => {
       [
         'get',
         'settle',
+        'observe',
         'join',
         'play',
         'resign',
         'offerDraw',
         'acceptDraw',
         'declineDraw',
+        'claimDraw',
+        'abort',
+        'claimAbandonment',
+        'resumeBot',
       ].map((name) => [name, vi.fn(async () => structuredClone(state))]),
     );
     const presenter = {
       state: vi.fn(async (value: typeof state) => ({
         id,
         status: value.game.status,
+        botPending:
+          value.game.status === 'ACTIVE' &&
+          value.players.some(
+            (seat: { color?: string; botDifficulty?: string }) =>
+              seat.botDifficulty && seat.color === value.game.turn,
+          ),
         board: { fen: value.game.currentFen, turn: value.game.turn },
         clocks: { white: 5000, black: 5000 },
         result: value.game.result,
@@ -286,7 +297,9 @@ describe('Game realtime routing and rooms', () => {
       to: 'a8',
       promotion: 'KNIGHT',
     });
-    expect(games.play).toHaveBeenCalledWith(white, id, 'a7a8n');
+    expect(games.play).toHaveBeenCalledWith(white, id, 'a7a8n', {
+      waitForBot: false,
+    });
     for (const client of [a, b])
       expect(client.send).toHaveBeenCalledWith(
         'MOVE_PLAYED',
@@ -367,6 +380,39 @@ describe('Game realtime routing and rooms', () => {
     expect(played(a)).toEqual([]);
     expect(played(b)).toEqual([]);
   });
+  it('shows the human move at once and publishes the bot reply when it comes', async () => {
+    state.players = [
+      { userId: white, color: 'WHITE' },
+      { userId: null, color: 'BLACK', botDifficulty: 'EASY' },
+    ];
+    await join();
+    const afterHuman = structuredClone(state);
+    afterHuman.moves.push(e4);
+    afterHuman.game.currentFen = e4.fen;
+    afterHuman.game.turn = 'BLACK';
+    games.play.mockResolvedValue(afterHuman);
+    let answer!: () => void;
+    games.resumeBot.mockReturnValue(
+      new Promise<void>((resolve) => (answer = resolve)),
+    );
+    vi.mocked(a.send).mockClear();
+    await command('MAKE_MOVE', a, { from: 'e2', to: 'e4' });
+    expect(games.play).toHaveBeenCalledWith(white, id, 'e2e4', {
+      waitForBot: false,
+    });
+    expect(games.resumeBot).toHaveBeenCalledWith(white, id);
+    expect(played(a)).toHaveLength(1);
+    // The room is not held while the bot thinks: chat still goes through.
+    await command('SEND_GAME_MESSAGE', a, { content: 'Your move' });
+    expect(chat.send).toHaveBeenCalled();
+    const afterBot = structuredClone(afterHuman);
+    afterBot.moves.push(e5);
+    afterBot.game.currentFen = e5.fen;
+    afterBot.game.turn = 'WHITE';
+    games.observe.mockResolvedValue(afterBot);
+    answer();
+    await vi.waitFor(() => expect(played(a)).toHaveLength(2));
+  });
   it('preserves domain errors without notifying the other player', async () => {
     await join();
     await join(b);
@@ -386,10 +432,29 @@ describe('Game realtime routing and rooms', () => {
     await join();
     await command('LEAVE_GAME');
     vi.mocked(a.send).mockClear();
-    games.settle.mockClear();
+    games.observe.mockClear();
     await service.tick();
     expect(games.resign).not.toHaveBeenCalled();
-    expect(games.settle).not.toHaveBeenCalled();
+    expect(games.observe).not.toHaveBeenCalled();
+    expect(a.send).not.toHaveBeenCalled();
+  });
+  it('tells the room once that a waiting game is gone, then stops refreshing it', async () => {
+    state.game.status = 'WAITING';
+    state.players = [{ userId: white }];
+    await join();
+    games.observe.mockRejectedValue(
+      new GameError('GAME_NOT_FOUND', 'Game does not exist.'),
+    );
+    vi.mocked(a.send).mockClear();
+    await service.tick();
+    expect(a.send).toHaveBeenCalledWith(
+      'ERROR',
+      expect.objectContaining({ code: 'GAME_NOT_FOUND', gameId: id }),
+    );
+    vi.mocked(a.send).mockClear();
+    games.observe.mockClear();
+    await service.tick();
+    expect(games.observe).not.toHaveBeenCalled();
     expect(a.send).not.toHaveBeenCalled();
   });
   it('cleans memberships at disconnect without resigning', async () => {
@@ -407,9 +472,9 @@ describe('Game realtime routing and rooms', () => {
     });
     await join();
     expect(a.send).not.toHaveBeenCalled();
-    games.settle.mockClear();
+    games.observe.mockClear();
     await service.tick();
-    expect(games.settle).not.toHaveBeenCalled();
+    expect(games.observe).not.toHaveBeenCalled();
   });
   it('publishes durable clocks, a terminal result once, then no further ticks', async () => {
     await join();
@@ -435,10 +500,88 @@ describe('Game realtime routing and rooms', () => {
     ['OFFER_DRAW', 'offerDraw'],
     ['ACCEPT_DRAW', 'acceptDraw'],
     ['DECLINE_DRAW', 'declineDraw'],
+    ['CLAIM_DRAW', 'claimDraw'],
+    ['ABORT_GAME', 'abort'],
   ])('routes %s through %s with the trusted player', async (event, method) => {
     await join();
     await command(event);
     expect(games[method]).toHaveBeenCalledWith(white, id);
+  });
+
+  describe('a player who leaves (B2.1)', () => {
+    it('tells the opponent, then lets them claim the game after the delay', async () => {
+      const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+      try {
+        await join();
+        await join(b);
+        vi.mocked(a.send).mockClear();
+        service.disconnect('b');
+        expect(a.send).toHaveBeenCalledWith(
+          'OPPONENT_DISCONNECTED',
+          expect.objectContaining({
+            gameId: id,
+            playerId: black,
+            claimableAt: new Date(1_000_000 + 60_000).toISOString(),
+          }),
+        );
+        await expect(command('CLAIM_VICTORY')).rejects.toMatchObject({
+          code: 'OPPONENT_STILL_HERE',
+        });
+        expect(games.claimAbandonment).not.toHaveBeenCalled();
+        now.mockReturnValue(1_000_000 + 60_000);
+        await command('CLAIM_VICTORY');
+        expect(games.claimAbandonment).toHaveBeenCalledWith(white, id);
+      } finally {
+        now.mockRestore();
+      }
+    });
+    it('announces the return of the player and refuses a claim afterwards', async () => {
+      const now = vi.spyOn(Date, 'now').mockReturnValue(2_000_000);
+      try {
+        await join();
+        await join(b);
+        service.disconnect('b');
+        vi.mocked(a.send).mockClear();
+        now.mockReturnValue(2_000_000 + 90_000);
+        await join(b);
+        expect(events(a)).toContain('OPPONENT_RECONNECTED');
+        const latest = vi
+          .mocked(a.send)
+          .mock.calls.filter(([event]) => event === 'GAME_STATE')
+          .at(-1)?.[1] as { away: unknown[] };
+        expect(latest.away).toEqual([]);
+        await expect(command('CLAIM_VICTORY')).rejects.toMatchObject({
+          code: 'OPPONENT_STILL_HERE',
+        });
+      } finally {
+        now.mockRestore();
+      }
+    });
+    it('counts a player who never opened the game as away', async () => {
+      const now = vi.spyOn(Date, 'now').mockReturnValue(3_000_000);
+      try {
+        await join();
+        const snapshot = vi
+          .mocked(a.send)
+          .mock.calls.filter(([event]) => event === 'GAME_STATE')
+          .at(-1)?.[1] as { away: { playerId: string }[] };
+        expect(snapshot.away.map((entry) => entry.playerId)).toEqual([black]);
+        now.mockReturnValue(3_000_000 + 60_000);
+        await command('CLAIM_VICTORY');
+        expect(games.claimAbandonment).toHaveBeenCalledWith(white, id);
+      } finally {
+        now.mockRestore();
+      }
+    });
+    it('keeps a player with another open tab present', async () => {
+      await join();
+      await join(b);
+      const second = { ...b, connectionId: 'b2', send: vi.fn() };
+      await join(second);
+      vi.mocked(a.send).mockClear();
+      service.disconnect('b');
+      expect(events(a)).not.toContain('OPPONENT_DISCONNECTED');
+    });
   });
 
   describe('spectators (SPEC-01..10)', () => {

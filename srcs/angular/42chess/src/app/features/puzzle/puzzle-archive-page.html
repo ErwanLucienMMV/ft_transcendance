@@ -1,0 +1,54 @@
+<ng-container *transloco="let t">
+  <section class="archive-page page narrow" aria-labelledby="archive-title">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">{{ t('puzzle.archive.eyebrow') }}</span>
+        <h1 id="archive-title">{{ t('puzzle.archive.title') }}</h1>
+        <p>
+          {{ t('puzzle.archive.intro') }}
+          <a routerLink="/puzzle">{{ t('puzzle.archive.today') }}</a>
+        </p>
+      </div>
+    </header>
+
+    @if (failed()) {
+      <app-alert>
+        <p>{{ t('puzzle.archive.failed') }}</p>
+        <button type="button" class="button secondary" (click)="retry()">
+          {{ t('common.tryAgain') }}
+        </button>
+      </app-alert>
+    } @else if (items(); as list) {
+      @if (total() === 0) {
+        <app-empty-state [heading]="t('puzzle.archive.none')">
+          <p>{{ t('puzzle.archive.noneHelp') }}</p>
+          <a class="button" routerLink="/puzzle">{{ t('puzzle.archive.play') }}</a>
+        </app-empty-state>
+      } @else {
+        <ol class="puzzles rows" [attr.aria-busy]="loading()">
+          @for (item of list; track item.date) {
+            <li>
+              <a
+                class="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 px-4 py-3 text-inherit tabular-nums no-underline hover:bg-surface-raised focus-visible:bg-surface-raised"
+                [routerLink]="['/puzzle', item.id]"
+              >
+                <time [attr.datetime]="item.date">{{ item.date }}</time>
+                <span class="text-muted">{{ item.rating }}</span>
+                <span
+                  class="min-w-[90px] text-right font-semibold data-[status=FAILED]:text-error data-[status=NEW]:text-muted data-[status=SOLVED]:text-accent data-[status=STARTED]:text-warning"
+                  [attr.data-status]="item.status ?? 'NEW'"
+                  >{{ status(item) }}</span
+                >
+              </a>
+            </li>
+          }
+        </ol>
+        <app-pager [page]="page()" [pages]="pages()" (pageChange)="go($event)" />
+      }
+    } @else if (loading()) {
+      <app-empty-state [loading]="true"
+        ><p>{{ t('puzzle.archive.loading') }}</p></app-empty-state
+      >
+    }
+  </section>
+</ng-container>

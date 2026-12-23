@@ -28,7 +28,7 @@ Only the supported public theme enum is projected. Every original Lichess tag is
 
 ## REST API
 
-All routes use the existing API error envelope `{statusCode, code, message}`. Authenticated routes verify an HS256 bearer access token issued by the authentication service, including signature, expiry and its persisted, non-revoked session. The shared guard accepts `typ=access`; legacy stateless tokens, a raw UUID, client-supplied user ID or 2FA challenge are not authentication. Logout revokes access to puzzle creation, resume and moves for that session without deleting progress or invalidating another session. See the [auth/puzzle integration report](../review-fixes-2026-10-26.md).
+All routes use the existing API error envelope `{statusCode, code, message}`. Authenticated routes verify an HS256 bearer access token issued by the authentication service, including signature, expiry and its persisted, non-revoked session. The shared guard accepts `typ=access`; legacy stateless tokens, a raw UUID, client-supplied user ID or 2FA challenge are not authentication. Logout revokes access to puzzle creation, resume and moves for that session without deleting progress or invalidating another session.
 
 | Method | Route | Authentication | Result |
 | --- | --- | --- | --- |
@@ -87,5 +87,3 @@ make test
 ```
 
 `npm run test:all` automatically includes the new unit, database and HTTP suites through the existing Vitest discovery rules. The test container receives both CSV files via the backend source COPY. PostgreSQL and the rules daemon run in separate containers; integration and HTTP tests use real SQL migrations, UCI legality and verified JWTs. No internet download is required for tests. CI also runs on direct pushes to `feat/puzzle` and on the existing PR targets.
-
-See [VALIDATION.md](VALIDATION.md) for executed checks and [PR.md](PR.md) for the proposed PR description.

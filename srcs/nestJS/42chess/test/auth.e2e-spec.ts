@@ -97,6 +97,7 @@ describe('/v1/auth (e2e)', () => {
         id: expect.stringMatching(/^[0-9a-f-]{36}$/),
         username: `alice_${suffix}`,
         elo: 1200,
+        avatarUrl: null,
       },
     });
   });
@@ -225,6 +226,15 @@ describe('/v1/auth (e2e)', () => {
       await register(body({ username: again, email: againEmail })).expect(201);
       const first = mail.tokens.get(againEmail) as string;
 
+      // Within a minute of the first email, a resend sends nothing.
+      await resend(againEmail).expect(202);
+      expect(mail.tokens.get(againEmail)).toBe(first);
+
+      // The first link is now two minutes old.
+      await database.query(
+        `UPDATE users SET "emailVerificationExpiresAt" = "emailVerificationExpiresAt" - interval '2 minutes' WHERE username = $1`,
+        [again],
+      );
       await resend(againEmail.toUpperCase()).expect(202);
 
       const second = mail.tokens.get(againEmail) as string;
@@ -285,6 +295,7 @@ describe('/v1/auth (e2e)', () => {
           id: expect.stringMatching(/^[0-9a-f-]{36}$/),
           username: name,
           elo: 1200,
+          avatarUrl: null,
         },
       });
       expect(claims(response.body.accessToken)).toMatchObject({

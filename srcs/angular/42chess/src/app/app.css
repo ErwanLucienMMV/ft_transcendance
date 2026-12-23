@@ -1,197 +1,63 @@
-:host {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
+/*
+ * What the measured header changes; everything else is in app.html. These rules win over the
+ * classes of the template, because Tailwind's utilities sit in a cascade layer.
+ */
+/* HeaderLayout picks the roomiest layout that fits, as the header gets wider with the
+   language, the player's name and the unread count: first the name and Elo go, then the
+   sections move to a second row, then the site name goes and only its logo stays. */
+.site-header:not([data-layout='wide']) :is(.account-name, .account-elo) {
+  display: none;
 }
-.site-header {
-  border-bottom: 1px solid var(--border);
-  min-height: 77px;
+.site-header:not([data-layout='wide']) .account-link {
+  padding: 3px;
 }
-.header-inner {
-  max-width: 1440px;
-  margin: auto;
-  padding: 21px 48px;
-  display: flex;
-  align-items: center;
-  gap: 100px;
+.site-header[data-layout='narrow'] .brand-name {
+  display: none;
 }
-.brand {
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  white-space: nowrap;
-  color: var(--text);
-  text-decoration: none;
-  font-size: 16px;
-  font-weight: 750;
-  letter-spacing: -0.4px;
-}
-.brand svg {
-  width: 23px;
-  height: 29px;
-  fill: var(--accent);
-}
-nav[aria-label='Main navigation'] {
-  display: flex;
-  align-items: center;
+/* Two rows: brand and account on one row, the sections in a scrollable strip below. */
+.site-header:is([data-layout='stacked'], [data-layout='narrow']) .header-inner {
   flex-wrap: wrap;
-  gap: 32px;
-  flex: 1;
+  gap: 0 12px;
+  padding-top: 10px;
 }
-nav a {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 650;
-  text-decoration: none;
+.site-header:is([data-layout='stacked'], [data-layout='narrow']) .main-nav {
+  order: 3;
+  flex-basis: 100%;
+  margin: 8px calc(-1 * var(--gutter)) 0;
+  padding: 0 var(--gutter) 8px;
+  overflow-x: auto;
+  /* Fades the last link so the strip reads as scrollable. */
+  mask-image: linear-gradient(to right, #000 85%, transparent);
 }
-nav a:first-child {
-  text-transform: uppercase;
+.site-header:is([data-layout='stacked'], [data-layout='narrow']) .nav-register {
+  padding-inline: 10px;
 }
-nav a:hover,
-nav a[aria-current='page'] {
-  color: var(--accent);
+/* The narrowest phones: tighter account buttons, so that they stay beside the logo. */
+.site-header[data-layout='narrow'] .header-inner {
+  column-gap: 8px;
 }
-.nav-login,
-.account-link {
-  margin-left: auto;
+.site-header[data-layout='narrow'] .account {
+  gap: 4px;
 }
-nav .nav-register {
-  color: var(--accent-ink);
-  background: var(--accent);
-  padding: 9px 16px;
-  border-radius: 7px;
+.site-header[data-layout='narrow'] .account :is(.nav-login, .nav-register, .nav-signout) {
+  padding-inline: 8px;
 }
-nav .nav-register[aria-current='page'],
-nav .nav-register:hover {
-  color: var(--accent-ink);
-  background: var(--accent-hover);
-}
-.account-link {
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  text-transform: uppercase;
-}
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 14px;
-}
-.nav-signout {
-  background: transparent;
-  color: var(--muted);
-  padding: 0;
-  font-size: 11px;
-  min-height: 36px;
-}
-main {
-  width: 100%;
-  flex: 1;
-}
-.global-error {
-  border: 1px solid var(--error-border);
-  background: var(--error-bg);
-  padding: 16px 20px;
-  margin: 24px auto 0;
-  width: min(90%, 850px);
-  border-radius: 10px;
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  align-items: center;
-}
-.global-error p {
-  margin: 0;
-}
-.global-error button {
-  background: transparent;
-  border: 1px solid var(--error-border);
-  color: var(--text);
-}
-.site-footer {
-  max-width: 1440px;
-  width: 100%;
-  padding: 35px 48px;
-  margin: auto;
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.site-footer span:last-child {
-  font-weight: 400;
-}
-.footer-links {
-  display: flex;
-  gap: 20px;
-}
-.footer-links a {
-  color: inherit;
-  font-size: inherit;
-  text-transform: uppercase;
-}
-.footer-links a:hover,
-.footer-links a:focus-visible {
-  color: var(--text);
-}
-.skip-link {
-  position: fixed;
-  z-index: 10;
-  left: 16px;
-  top: -100px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  padding: 12px 20px;
-  border-radius: 6px;
-}
-.skip-link:focus {
-  top: 12px;
-}
-@media (max-width: 700px) {
-  .header-inner {
-    padding: 18px 20px;
-    gap: 25px;
+/* Small screens get the two rows before the header is measured, as on a prerendered page. */
+@media (max-width: 760px) {
+  .site-header:not([data-layout]) .header-inner {
     flex-wrap: wrap;
-    row-gap: 12px;
+    gap: 0 12px;
+    padding-top: 10px;
   }
-  /* The links get their own row under the brand instead of squeezing beside it. */
-  nav[aria-label='Main navigation'] {
+  .site-header:not([data-layout]) .main-nav {
+    order: 3;
     flex-basis: 100%;
-    row-gap: 10px;
-    gap: 15px;
+    margin: 8px calc(-1 * var(--gutter)) 0;
+    padding: 0 var(--gutter) 8px;
+    overflow-x: auto;
+    mask-image: linear-gradient(to right, #000 85%, transparent);
   }
-  .brand {
-    font-size: 14px;
-  }
-  nav .nav-register {
-    padding: 8px 10px;
-    font-size: 11px;
-  }
-  .nav-signout {
-    margin-left: auto;
-    min-height: 0;
-  }
-  .site-footer {
-    padding: 28px 20px;
-    flex-wrap: wrap;
-  }
-  .site-footer span:last-child {
-    display: none;
-  }
-}
-@media (max-width: 360px) {
-  .header-inner {
-    padding-inline: 14px;
-    gap: 12px;
-  }
-  nav[aria-label='Main navigation'] {
-    gap: 10px;
+  .site-header:not([data-layout]) .nav-register {
+    padding-inline: 10px;
   }
 }

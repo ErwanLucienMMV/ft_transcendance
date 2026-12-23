@@ -1,343 +1,130 @@
-:root {
-  color-scheme: dark;
-  --background: #0e1112;
-  --surface: #171b1c;
-  --field: #202626;
-  --text: #edf0e8;
-  --muted: #a0aaa7;
-  --accent: #c4eb5c;
-  --accent-hover: #d0f67a;
-  --accent-ink: #12180b;
-  --border: #303736;
-  --error: #ffb8aa;
-  --error-bg: #2c1e1e;
-  --error-border: #82504c;
-  font-family: Inter, Arial, sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+/*
+ * 42 Chess design system (docs/design-system.md, live at /design), built on Tailwind CSS.
+ * The theme below is the whole vocabulary: Tailwind's own colours, fonts, sizes and radii are
+ * cleared, so a class can only name one of our tokens. Preflight is left out on purpose:
+ * styles/base.css sets the plain elements.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import './styles/base.css' layer(base);
+@import './styles/components.css' layer(components);
+@import 'tailwindcss/utilities.css' layer(utilities) source('./app');
+/* Prose and tests only hold words that look like classes. */
+@source not './app/i18n';
+@source not './app/**/*.spec.ts';
+
+/* Set on a table, styles its cells: `cells:px-3.5`. */
+@custom-variant cells (& :is(th, td));
+
+/* Same in both themes. Static: component stylesheets use these variables too. */
+@theme static {
+  --spacing: 4px;
+
+  --font-*: initial;
+  --font-text: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+
+  --text-*: initial;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-control: 10px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 20px;
 }
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  line-height: 1.55;
-}
-a {
-  color: var(--accent);
-  text-underline-offset: 4px;
-}
-a:hover {
-  color: var(--accent-hover);
-}
-button,
-input {
-  font: inherit;
-}
-button,
-.button {
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  background: var(--accent);
-  color: var(--accent-ink);
-  padding: 12px 22px;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-}
-button:hover,
-.button:hover {
-  color: var(--accent-ink);
-  background: var(--accent-hover);
-}
-button:disabled {
-  cursor: wait;
-  opacity: 0.6;
-}
-/* Confirms an action that cannot be undone, such as resigning or removing a friend. */
-button.danger {
-  background: var(--error);
-  color: var(--error-bg);
-}
-button.danger:hover {
-  background: #ffcfc5;
-  color: var(--error-bg);
-}
-.button.secondary {
-  background: var(--field);
-  color: var(--text);
-}
-.button.secondary:hover {
-  background: #2a3330;
-}
-input,
-textarea {
-  width: 100%;
-  min-width: 0;
-  min-height: 54px;
-  padding: 14px 16px;
-  color: var(--text);
-  background: var(--field);
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 14px;
-}
-input::placeholder,
-textarea::placeholder {
-  color: var(--muted);
-  opacity: 0.9;
-}
-input:hover,
-textarea:hover {
-  border-color: #4a5650;
-}
-input:focus,
-textarea:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-input[aria-invalid='true'],
-textarea[aria-invalid='true'] {
-  border-color: var(--error-border);
-}
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 5px;
-}
-h2,
-h3,
-p {
-  margin-top: 0;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-.form-field {
-  display: grid;
-  gap: 8px;
-  margin-block: 22px;
-}
-.form-field label,
-.auth-card form > label {
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.35px;
-  text-transform: uppercase;
-}
-.form-field p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.form-field p[id$='error'] {
-  color: var(--error);
-}
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  background: #202725;
-  color: var(--accent);
-  border-radius: 99px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.35px;
-  text-transform: uppercase;
-}
-.auth-layout {
-  padding: 52px 20px 36px;
-  display: flex;
-  justify-content: center;
-}
-.auth-card {
-  width: 540px;
-  max-width: 100%;
-  background: var(--surface);
-  border: 1px solid #1d2321;
-  border-radius: 18px;
-  padding: 30px 31px 32px;
-}
-.auth-mark {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: var(--accent);
-  margin-bottom: 24px;
-  color: var(--accent-ink);
-}
-.auth-mark svg {
-  width: 31px;
-  height: 33px;
-  fill: currentColor;
-}
-.auth-card h2 {
-  font-size: 30px;
-  line-height: 1.2;
-  letter-spacing: -0.8px;
-  margin-bottom: 6px;
-  font-weight: 700;
-}
-.auth-card .auth-intro {
-  color: var(--muted);
-  font-size: 13px;
-  margin-bottom: 30px;
-  line-height: 1.65;
-}
-.auth-card app-login-form,
-.auth-card app-register-form {
-  display: block;
-}
-.auth-card form > button[type='submit'] {
-  width: 100%;
-  margin-top: 8px;
-}
-.auth-card form > label {
-  display: block;
-  margin: 22px 0 8px;
-}
-.auth-card form > input {
-  margin-bottom: 14px;
-}
-.auth-card [role='alert'] {
-  color: var(--error);
-  font-size: 13px;
-  padding: 12px 14px;
-  background: var(--error-bg);
-  border: 1px solid var(--error-border);
-  border-radius: 8px;
-  margin-top: 16px;
-  overflow-wrap: anywhere;
-}
-.auth-card [role='status'] {
-  font-size: 13px;
-  color: var(--text);
-  padding: 14px;
-  background: #232d21;
-  border: 1px solid #3a4b2b;
-  border-radius: 8px;
-  margin-block: 18px;
-  overflow-wrap: anywhere;
-}
-.auth-switch {
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
-  margin: 28px 0 0;
-}
-.auth-switch a {
-  margin-left: 10px;
-  text-decoration: none;
-  font-weight: 700;
-  display: inline-block;
-}
-.auth-footnote {
-  font-size: 10px;
-  color: var(--muted);
-  text-align: center;
-  margin: 30px 0 0;
-}
-.auth-card details {
-  border-top: 1px solid var(--border);
-  margin-top: 22px;
-  padding-top: 18px;
-  font-size: 12px;
-}
-.auth-card summary {
-  color: var(--accent);
-  cursor: pointer;
-  font-weight: 600;
-}
-.auth-card details form {
-  margin-top: 16px;
-}
-.auth-card details label {
-  font-size: 10px;
-  color: var(--muted);
-  text-transform: uppercase;
-  display: block;
-  margin-bottom: 8px;
-}
-.auth-card details input {
-  margin-bottom: 12px;
-}
-.auth-card details button {
-  width: 100%;
-  background: var(--field);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-.oauth-options {
-  margin-block: 26px 18px;
-  display: grid;
-  gap: 10px;
-}
-.oauth-options .divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 10px;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-.oauth-options .divider::before,
-.oauth-options .divider::after {
-  content: '';
-  height: 1px;
-  background: var(--border);
-  flex: 1;
-}
-.oauth-options button {
-  width: 100%;
-  background: var(--field);
-  color: var(--text);
-}
-@media (max-width: 600px) {
-  input {
-    font-size: 16px;
+
+@theme {
+  /* The first width of the wider layout: `max-sm:` styles screens up to 560 px. */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 481px;
+  --breakpoint-sm: 561px;
+  --breakpoint-md: 761px;
+  --breakpoint-lg: 961px;
+  --breakpoint-xl: 1001px;
+
+  --color-*: initial;
+  /* The board and its pieces keep their colours in both themes. */
+  --color-square-light: #f4f1dc;
+  --color-square-dark: #5f7a66;
+  --color-piece-white: #fffde9;
+  --color-piece-white-line: #243329;
+  --color-piece-black: #1c2922;
+  --color-piece-black-line: #e2e6d8;
+  --color-in-game: #f2c14e;
+  --color-scrim: rgba(5, 8, 8, 0.6);
+
+  --shadow-*: initial;
+  --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.45);
+
+  --background-image-glow: radial-gradient(
+    120% 80% at 100% 0%,
+    rgba(196, 235, 92, 0.08),
+    transparent 60%
+  );
+
+  --animate-spin: spin 0.8s linear infinite;
+  --animate-enter: enter 0.18s ease-out;
+  --animate-searching: searching 1.2s ease-in-out infinite;
+  @keyframes searching {
+    50% {
+      box-shadow: 0 0 0 8px transparent;
+    }
   }
-  .auth-layout {
-    padding: 30px 16px;
-  }
-  .auth-card {
-    padding: 25px 22px;
-    border-radius: 14px;
-  }
-  .auth-card h2 {
-    font-size: 27px;
-  }
-  .auth-switch a {
-    margin-left: 6px;
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  button,
-  .button,
-  input,
-  a {
-    transition:
-      background-color 0.16s ease,
-      border-color 0.16s ease,
-      color 0.16s ease;
-  }
+
+/* Inline: these follow the variables of the theme in use (styles/base.css). */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-hover: var(--border-hover);
+  --color-header: var(--header-background);
+
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-error-border: var(--error-border);
+  --color-danger-ink: var(--danger-ink);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+
+  --shadow-card: var(--shadow);
+  --container-page: calc(var(--page-width) + 2 * var(--gutter));
 }

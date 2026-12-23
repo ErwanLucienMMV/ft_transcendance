@@ -1,4 +1,8 @@
 import { Component, computed, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tr } from '../../core/i18n/i18n';
+
+export const LOW_TIME_MS = 10_000;
 
 /** Formats a clock; under ten seconds tenths matter, so they are shown unless turned off. */
 export function formatClock(ms: number, tenths = true): string {
@@ -11,40 +15,18 @@ export function formatClock(ms: number, tenths = true): string {
 
 @Component({
   selector: 'app-game-clock',
+  imports: [TranslocoPipe],
   template: `
     <div
-      class="clock"
+      class="min-w-[6.5ch] rounded-sm border px-3 py-[5px] text-right font-display text-[22px] leading-[1.2] font-semibold tabular-nums"
+      [class]="tone()"
       [class.running]="running()"
       [class.low]="low()"
       role="timer"
-      [attr.aria-label]="label() + ' clock, ' + spoken()"
+      [attr.aria-label]="'game.clock' | transloco: { side: label(), time: spoken() }"
     >
       {{ text() }}
     </div>
-  `,
-  styles: `
-    .clock {
-      min-width: 6.5ch;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      font:
-        600 1.4rem/1.2 ui-monospace,
-        monospace;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-      background: var(--field);
-      color: var(--muted);
-    }
-    .running {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-    }
-    .low.running {
-      background: var(--error);
-      border-color: var(--error);
-    }
   `,
 })
 export class GameClock {
@@ -57,11 +39,21 @@ export class GameClock {
     const ms = this.remaining();
     return ms === null ? '--:--' : formatClock(ms);
   });
-  readonly low = computed(() => (this.remaining() ?? Infinity) < 20_000);
+  /** Under ten seconds the clock turns red, whoever is to move. */
+  readonly low = computed(() => (this.remaining() ?? Infinity) < LOW_TIME_MS);
+  readonly tone = computed(() => {
+    if (this.running())
+      return this.low()
+        ? 'border-error bg-error text-danger-ink'
+        : 'border-accent bg-accent text-accent-ink';
+    return this.low()
+      ? 'border-error-border bg-field text-error'
+      : 'border-border bg-field text-muted';
+  });
   readonly spoken = computed(() => {
     const ms = this.remaining();
-    if (ms === null) return 'no clock';
+    if (ms === null) return tr('game.noClock');
     const total = Math.ceil(Math.max(0, ms) / 1000);
-    return `${Math.floor(total / 60)} minutes ${total % 60} seconds`;
+    return tr('game.clockTime', { minutes: Math.floor(total / 60), seconds: total % 60 });
   });
 }

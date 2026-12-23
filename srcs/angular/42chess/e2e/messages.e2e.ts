@@ -46,6 +46,13 @@ test('two players exchange private messages live, and an offline player reads th
   await expect(inbox).toContainText(aliceName);
   await expect(inbox).toContainText('Hello Bob 👋');
   await expect(inbox.getByLabel('1 unread')).toBeVisible();
+  // On a phone, the unread count sits in the scrolling strip of the header: only the strip scrolls.
+  const desktop = bob.viewportSize()!;
+  await bob.setViewportSize({ width: 375, height: 800 });
+  await expect(bob.getByRole('banner')).toHaveAttribute('data-layout', 'stacked');
+  await expect(bob.locator('[data-unread]')).toBeAttached();
+  expect(await bob.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await bob.setViewportSize(desktop);
   await inbox.getByRole('link', { name: new RegExp(aliceName) }).click();
   const bobLog = bob.getByRole('log', { name: `Messages with ${aliceName}` });
   await expect(bobLog.getByRole('listitem')).toHaveText([/Hello Bob 👋/]);
