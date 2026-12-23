@@ -20,7 +20,7 @@ export const design: Translation['design'] = {
     players: 'Joueurs',
   },
   coloursNote:
-    "Jetons sur <code>:root</code> dans <code>styles.css</code> ; le thème clair les redéfinit sous <code>[data-theme='light']</code>. Les composants n'utilisent que des jetons.",
+    "Jetons sur <code>:root</code> dans <code>styles/base.css</code>, chacun avec sa classe Tailwind (<code>--surface</code> donne <code>bg-surface</code>) ; le thème clair les redéfinit sous <code>[data-theme='light']</code>. Les composants n'utilisent que des jetons.",
   groups: {
     Surfaces: 'Surfaces',
     Text: 'Texte',

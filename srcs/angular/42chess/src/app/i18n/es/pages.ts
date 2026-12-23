@@ -20,7 +20,7 @@ export const design: Translation['design'] = {
     players: 'Jugadores',
   },
   coloursNote:
-    "Tokens en <code>:root</code> dentro de <code>styles.css</code>; el tema claro los redefine en <code>[data-theme='light']</code>. Los componentes solo usan tokens.",
+    "Tokens en <code>:root</code> dentro de <code>styles/base.css</code>, cada uno con su clase de Tailwind (<code>--surface</code> es <code>bg-surface</code>); el tema claro los redefine en <code>[data-theme='light']</code>. Los componentes solo usan tokens.",
   groups: {
     Surfaces: 'Superficies',
     Text: 'Texto',

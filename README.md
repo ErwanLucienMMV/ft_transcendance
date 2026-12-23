@@ -179,7 +179,7 @@ technical decisions are taken together at the weekly meeting (see
 
 | Part | Technologies |
 | --- | --- |
-| Front end | Angular 22 (standalone components, signals), TypeScript, Transloco, hand-written CSS with design tokens, Vitest and Playwright |
+| Front end | Angular 22 (standalone components, signals), TypeScript, Transloco, Tailwind CSS 4 with our own design tokens, Vitest and Playwright |
 | Back end | NestJS 12 on Node.js 22, TypeORM 0.3, WebSocket (`ws`), Argon2id, JWT, otplib, class-validator, Vitest |
 | Database | PostgreSQL 15 |
 | Rules engine and bot | C++17, Boost.Asio and Boost.Beast (WebSocket), nlohmann/json |
@@ -192,9 +192,11 @@ Why these choices:
   injection, decorators), so every member can work on both sides. Angular's signals keep a
   real-time page (clocks, moves, presence) simple, and its prerendering serves the public
   pages (home, sign-in, legal pages) as static HTML.
-- **No CSS framework**: the look is a small design system written by hand with CSS custom
-  properties (colours, type, radii), which gives two complete themes from one set of
-  components and keeps the bundle small. See [docs/design-system.md](docs/design-system.md).
+- **Tailwind CSS** draws our design system. Its theme holds our tokens only (colours, type,
+  radii), so a class such as `bg-surface` follows the light or dark theme by itself. The style
+  of a component is read in its template, Angular's build supports Tailwind directly, and only
+  the classes in use are shipped. The components are ours: Tailwind brings none. See
+  [docs/design-system.md](docs/design-system.md).
 - **PostgreSQL** because the data is relational and must stay consistent: a game end updates
   the game, both ratings, the rating history, experience and achievements in one transaction,
   and constraints (`CHECK`, unique keys, foreign keys) protect the rules even against a bug.

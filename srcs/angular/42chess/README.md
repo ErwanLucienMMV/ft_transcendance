@@ -1,8 +1,8 @@
 # 42chess front end
 
 The Angular 22 application of 42 Chess: standalone components, signals, Transloco for the three
-languages and a hand-written design system (see `docs/design-system.md` and `docs/i18n.md` at
-the repository root).
+languages and a design system built on Tailwind CSS (see `docs/design-system.md` and
+`docs/i18n.md` at the repository root).
 
 ## Commands
 
@@ -26,6 +26,8 @@ player or live data are rendered in the browser (`src/app/app.routes.server.ts`)
   (`shared/ui`).
 - `src/app/features`: one folder per page or area (game, play, puzzle, social, chat, settings…).
 - `src/app/i18n`: the dictionaries, one folder per language.
+- `src/styles.css`: the Tailwind theme; `src/styles/` holds the colours of both themes, the
+  plain elements and the shared building blocks.
 - `public/theme.js`: applies the saved theme and language before the first paint.
 
 The sections below record what earlier lots added.
