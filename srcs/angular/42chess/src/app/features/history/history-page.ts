@@ -19,7 +19,6 @@ export const HISTORY_PAGE_SIZE = 10;
   selector: 'app-history-page',
   imports: [LocalDatePipe, TranslocoDirective, Pager, EmptyState, Alert, RouterLink],
   templateUrl: './history-page.html',
-  styleUrl: './history-page.css',
 })
 export class HistoryPage {
   private readonly api = inject(GamesApi);

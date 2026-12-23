@@ -36,7 +36,7 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   imports: [TranslocoDirective, ChessBoard, Icon, MoveList],
   template: `
     <ng-container *transloco="let t">
-      <section class="board-page page board-layout" aria-labelledby="board-title">
+      <section class="page board-layout" aria-labelledby="board-title">
         <div class="board-column">
           <app-chess-board
             [fen]="fen()"
@@ -47,13 +47,17 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
             (moved)="play($event)"
           />
         </div>
-        <div class="board-panel side-panel">
+        <div class="side-panel">
           <span class="eyebrow">{{ t('board.eyebrow') }}</span>
           <h1 id="board-title">{{ t('board.title') }}</h1>
           <p class="muted">{{ t('board.intro') }}</p>
-          <div class="turn">
-            <i [class.black]="blackToMove()" aria-hidden="true"></i>
-            <p role="status">{{ turn() }}</p>
+          <div class="inline-flex items-center gap-2.5 font-semibold">
+            <i
+              class="size-3.5 rounded-[4px] border border-border-strong"
+              [class]="blackToMove() ? 'bg-piece-black' : 'bg-square-light'"
+              aria-hidden="true"
+            ></i>
+            <p class="m-0" role="status">{{ turn() }}</p>
           </div>
           <div class="panel-actions">
             <button type="button" class="secondary" (click)="flip()">
@@ -71,13 +75,14 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
             <app-move-list [rows]="rows()" [empty]="t('board.empty')" />
           </section>
           <form
-            class="form-field panel-section"
+            class="form-field panel-section m-0"
             (submit)="$event.preventDefault(); load(fenInput.value)"
           >
             <label for="fen">{{ t('board.fenLabel') }}</label>
             <input
               #fenInput
               id="fen"
+              class="font-mono text-sm"
               name="fen"
               [value]="fen()"
               [attr.aria-invalid]="fenError() ? 'true' : null"
@@ -91,34 +96,6 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
         </div>
       </section>
     </ng-container>
-  `,
-  styles: `
-    .turn p {
-      margin: 0;
-    }
-    .turn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-    }
-    .turn i {
-      width: 14px;
-      height: 14px;
-      border-radius: 4px;
-      background: #f4f1dc;
-      border: 1px solid var(--border-strong);
-    }
-    .turn i.black {
-      background: #1c2922;
-    }
-    form {
-      margin: 0;
-    }
-    input {
-      font-family: var(--font-mono);
-      font-size: 13px;
-    }
   `,
 })
 export class BoardPage {

@@ -39,7 +39,6 @@ export const AUTOPLAY_MS = 1000;
   selector: 'app-replay-page',
   imports: [TranslocoDirective, EmptyState, Alert, ChessBoard, Icon, MoveList, RouterLink],
   templateUrl: './replay-page.html',
-  styleUrl: './replay-page.css',
   host: { '(document:keydown)': 'key($event)' },
 })
 export class ReplayPage {

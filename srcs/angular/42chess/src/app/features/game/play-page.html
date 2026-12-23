@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <section class="play-page page" aria-labelledby="play-title">
+  <section class="page" aria-labelledby="play-title">
     <header class="page-head">
       <div>
         <span class="eyebrow">{{ t('play.eyebrow') }}</span>
@@ -8,12 +8,12 @@
       </div>
     </header>
 
-    <section class="time card" [attr.aria-label]="t('play.timeControl')">
-      <fieldset>
-        <legend>{{ t('play.timeLegend') }}</legend>
-        <div class="choices">
+    <section class="card grid gap-5.5 px-6 py-5" [attr.aria-label]="t('play.timeControl')">
+      <fieldset class="m-0 w-full min-w-0 border-0 p-0">
+        <legend class="mb-2.5 text-sm font-medium text-muted">{{ t('play.timeLegend') }}</legend>
+        <div class="grid grid-cols-5 gap-2 max-[601px]:grid-cols-3">
           @for (control of controls; track control.label) {
-            <label class="choice" [class.chosen]="control === selected()">
+            <label appChoiceCard [class.chosen]="control === selected()">
               <input
                 type="radio"
                 name="time-control"
@@ -30,25 +30,35 @@
       </fieldset>
     </section>
 
-    <div class="layout">
-      <div class="online card">
-        <h2 class="card-title">{{ t('play.online') }}</h2>
+    <div
+      class="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-start gap-5 max-[861px]:grid-cols-1"
+    >
+      <div class="card grid gap-5.5">
+        <h2 class="m-0 text-xl">{{ t('play.online') }}</h2>
 
-        <article class="play-card" aria-labelledby="match-title">
-          <h2 id="match-title">{{ t('play.find') }}</h2>
+        <article class="play-card grid justify-items-start gap-3" aria-labelledby="match-title">
+          <h2 id="match-title" class="m-0 text-[16px]">{{ t('play.find') }}</h2>
           @if (searching()) {
-            <p role="status" class="searching">
+            <p
+              role="status"
+              class="m-0 inline-flex items-center gap-2.5 text-md font-semibold before:size-2.5 before:rounded-full before:bg-accent before:ring-4 before:ring-accent-soft motion-safe:before:animate-searching"
+            >
               @if (search.state() === 'joining') {
                 {{ t('play.joining') }}
               } @else {
                 {{ t('play.searching', { control: searchLabel() }) }}
-                <time [attr.aria-label]="t('play.waited')">{{ waited() }}</time>
+                <time class="tabular-nums" [attr.aria-label]="t('play.waited')">{{
+                  waited()
+                }}</time>
               }
             </p>
-            <p>{{ t('play.pairing') }}</p>
+            <p class="m-0 text-md text-muted">{{ t('play.pairing') }}</p>
             @if (suggestBot()) {
-              <div class="suggestion" role="status">
-                <p>{{ t('play.nobody') }}</p>
+              <div
+                class="flex flex-wrap items-center gap-2.5 rounded border border-border bg-field px-3.5 py-3"
+                role="status"
+              >
+                <p class="m-0 text-md">{{ t('play.nobody') }}</p>
                 <button
                   type="button"
                   class="button secondary small"
@@ -68,21 +78,24 @@
               {{ search.state() === 'leaving' ? t('play.cancelling') : t('play.cancelSearch') }}
             </button>
           } @else {
-            <p>
+            <p class="m-0 text-md text-muted">
               {{ t('play.matchIntro') }}
               <a routerLink="/rules">{{ t('play.rulesLink') }}</a>
             </p>
             <button type="button" (click)="findOpponent()">{{ t('play.find') }}</button>
           }
           @if (search.error(); as message) {
-            <p class="play-error" role="alert">{{ message }}</p>
+            <p class="m-0 text-md text-error" role="alert">{{ message }}</p>
           }
         </article>
 
-        <article class="play-card" aria-labelledby="friend-title">
-          <h2 id="friend-title">{{ t('play.friend') }}</h2>
-          <p>{{ t('play.friendIntro') }}</p>
-          <div class="form-field friend-field">
+        <article
+          class="play-card grid justify-items-start gap-3 border-t border-border pt-5.5"
+          aria-labelledby="friend-title"
+        >
+          <h2 id="friend-title" class="m-0 text-[16px]">{{ t('play.friend') }}</h2>
+          <p class="m-0 text-md text-muted">{{ t('play.friendIntro') }}</p>
+          <div class="form-field">
             <label for="friend-choice">{{ t('play.opponent') }}</label>
             <select
               id="friend-choice"
@@ -106,19 +119,20 @@
               </p>
             }
           </div>
-          <label class="toggle">
+          <label class="toggle flex cursor-pointer items-center gap-2.5 text-md">
             <input
               type="checkbox"
+              class="size-4.5 min-h-0 accent-accent"
               [checked]="rated()"
               (change)="rated.set($any($event.target).checked)"
             />
             <span>{{ t('play.ratedToggle') }}</span>
           </label>
-          <p class="rated-note">
+          <p class="m-0 text-md text-muted">
             {{ rated() ? t('play.ratedNote') : t('play.casualNote') }}
           </p>
           @if (error(); as message) {
-            <p class="play-error" role="alert">{{ message }}</p>
+            <p class="m-0 text-md text-error" role="alert">{{ message }}</p>
           }
           <button
             type="button"
@@ -137,12 +151,14 @@
             }}
           </button>
           @if (invitations().length) {
-            <section class="invitations" aria-labelledby="invitations-title">
-              <h3 id="invitations-title">{{ t('play.invitations') }}</h3>
-              <p>{{ t('play.invitationsNote') }}</p>
-              <ul>
+            <section class="invitations grid w-full gap-2" aria-labelledby="invitations-title">
+              <h3 id="invitations-title" class="m-0 text-md">{{ t('play.invitations') }}</h3>
+              <p class="m-0 text-sm text-muted">{{ t('play.invitationsNote') }}</p>
+              <ul class="m-0 grid list-none gap-1.5 p-0">
                 @for (invitation of invitations(); track invitation.id) {
-                  <li>
+                  <li
+                    class="flex items-center justify-between gap-2.5 rounded-control border border-border px-3 py-2"
+                  >
                     <a [routerLink]="['/game', invitation.id]">
                       {{ label(invitation.timeControl) }} ·
                       {{ invitation.rated ? t('common.rated') : t('common.casual') }}
@@ -171,14 +187,14 @@
         </article>
       </div>
 
-      <article class="play-card bot card" aria-labelledby="bot-title">
-        <h2 id="bot-title" class="card-title">{{ t('play.computer') }}</h2>
-        <p>{{ t('play.computerIntro') }}</p>
-        <fieldset>
-          <legend>{{ t('play.difficulty') }}</legend>
-          <div class="choices levels">
+      <article class="play-card card grid justify-items-start gap-3" aria-labelledby="bot-title">
+        <h2 id="bot-title" class="m-0 text-xl">{{ t('play.computer') }}</h2>
+        <p class="m-0 text-md text-muted">{{ t('play.computerIntro') }}</p>
+        <fieldset class="m-0 w-full min-w-0 border-0 p-0">
+          <legend class="mb-2.5 text-sm font-medium text-muted">{{ t('play.difficulty') }}</legend>
+          <div class="grid grid-cols-3 gap-2 max-[421px]:grid-cols-1">
             @for (choice of levels; track choice.difficulty) {
-              <label class="choice" [class.chosen]="choice === level()">
+              <label appChoiceCard [class.chosen]="choice === level()">
                 <input
                   type="radio"
                   name="bot-level"
@@ -192,11 +208,11 @@
             }
           </div>
         </fieldset>
-        <fieldset>
-          <legend>{{ t('play.yourColor') }}</legend>
-          <div class="choices">
+        <fieldset class="m-0 w-full min-w-0 border-0 p-0">
+          <legend class="mb-2.5 text-sm font-medium text-muted">{{ t('play.yourColor') }}</legend>
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-2">
             @for (option of colors; track option.value) {
-              <label class="choice" [class.chosen]="option.value === color()">
+              <label appChoiceCard [class.chosen]="option.value === color()">
                 <input
                   type="radio"
                   name="bot-color"
@@ -210,9 +226,14 @@
           </div>
         </fieldset>
         @if (botError(); as message) {
-          <p class="play-error" role="alert">{{ message }}</p>
+          <p class="m-0 text-md text-error" role="alert">{{ message }}</p>
         }
-        <button type="button" [disabled]="botCreating() || searching()" (click)="createBot()">
+        <button
+          type="button"
+          class="min-h-12 justify-self-stretch"
+          [disabled]="botCreating() || searching()"
+          (click)="createBot()"
+        >
           {{ botCreating() ? t('play.starting') : t('play.playBot') }}
         </button>
       </article>

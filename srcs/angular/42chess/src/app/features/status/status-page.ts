@@ -47,7 +47,6 @@ function texts(state: 'unreachable' | 'outage' | 'degraded' | 'ok') {
   selector: 'app-status-page',
   imports: [LocalDatePipe, TranslocoDirective],
   templateUrl: './status-page.html',
-  styleUrl: './status-page.css',
 })
 export class StatusPage {
   private readonly api = inject(StatusApi);
