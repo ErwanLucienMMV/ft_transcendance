@@ -13,7 +13,11 @@ import { Preferences } from '../../core/preferences/preferences';
   template: `
     <label class="sr-only" [for]="id">{{ 'app.language' | transloco }}</label>
     <!-- Each option marks itself: a value bound on the select is set before its options exist. -->
-    <select [id]="id" (change)="choose($any($event.target).value)">
+    <select
+      class="min-h-9 w-auto py-1.5 pr-[30px] pl-2.5 text-sm"
+      [id]="id"
+      (change)="choose($any($event.target).value)"
+    >
       @for (language of languages; track language.code) {
         <option
           [value]="language.code"
@@ -24,14 +28,6 @@ import { Preferences } from '../../core/preferences/preferences';
         </option>
       }
     </select>
-  `,
-  styles: `
-    select {
-      width: auto;
-      min-height: 36px;
-      padding: 6px 30px 6px 10px;
-      font-size: 13px;
-    }
   `,
 })
 export class LanguageSelect {

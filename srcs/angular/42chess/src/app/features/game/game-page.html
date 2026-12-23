@@ -112,7 +112,12 @@
         }
 
         @if (realtime.error(); as error) {
-          <p class="game-error alert" role="alert">{{ error.message }}</p>
+          <p
+            class="game-error m-0 rounded border border-error-border bg-error-bg px-4 py-3 text-error"
+            role="alert"
+          >
+            {{ error.message }}
+          </p>
         }
 
         @if (unconfirmed()) {

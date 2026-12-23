@@ -5,35 +5,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-spinner',
   imports: [TranslocoPipe],
-  template: `<span class="ring" aria-hidden="true"></span
+  template: `<span
+      class="size-4.5 animate-spin rounded-full border-2 border-border-strong border-t-accent motion-reduce:[animation-duration:2.4s]"
+      aria-hidden="true"
+    ></span
     ><span [class.sr-only]="!showLabel()">{{ label() ?? ('common.loading' | transloco) }}</span>`,
-  styles: `
-    :host {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--muted);
-    }
-    .ring {
-      width: 18px;
-      height: 18px;
-      border: 2px solid var(--border-strong);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ring {
-        animation-duration: 2.4s;
-      }
-    }
-  `,
-  host: { role: 'status' },
+  host: { class: 'inline-flex items-center gap-2.5 text-muted', role: 'status' },
 })
 export class Spinner {
   /** Default: "Loading…" in the language shown. */

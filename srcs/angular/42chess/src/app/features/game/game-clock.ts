@@ -18,7 +18,8 @@ export function formatClock(ms: number, tenths = true): string {
   imports: [TranslocoPipe],
   template: `
     <div
-      class="clock"
+      class="min-w-[6.5ch] rounded-sm border px-3 py-[5px] text-right font-display text-[22px] leading-[1.2] font-semibold tabular-nums"
+      [class]="tone()"
       [class.running]="running()"
       [class.low]="low()"
       role="timer"
@@ -26,36 +27,6 @@ export function formatClock(ms: number, tenths = true): string {
     >
       {{ text() }}
     </div>
-  `,
-  styles: `
-    .clock {
-      min-width: 6.5ch;
-      padding: 5px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-family: var(--font-display);
-      font-size: 22px;
-      font-weight: 600;
-      line-height: 1.2;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-      background: var(--field);
-      color: var(--muted);
-    }
-    .running {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-    }
-    .low {
-      color: var(--error);
-      border-color: var(--error-border);
-    }
-    .low.running {
-      background: var(--error);
-      border-color: var(--error);
-      color: var(--danger-ink);
-    }
   `,
 })
 export class GameClock {
@@ -70,6 +41,15 @@ export class GameClock {
   });
   /** Under ten seconds the clock turns red, whoever is to move. */
   readonly low = computed(() => (this.remaining() ?? Infinity) < LOW_TIME_MS);
+  readonly tone = computed(() => {
+    if (this.running())
+      return this.low()
+        ? 'border-error bg-error text-danger-ink'
+        : 'border-accent bg-accent text-accent-ink';
+    return this.low()
+      ? 'border-error-border bg-field text-error'
+      : 'border-border bg-field text-muted';
+  });
   readonly spoken = computed(() => {
     const ms = this.remaining();
     if (ms === null) return tr('game.noClock');

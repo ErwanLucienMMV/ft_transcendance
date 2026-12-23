@@ -31,6 +31,12 @@ const TONE_ICONS: Record<Tone, IconName> = {
   success: 'check',
   info: 'info',
 };
+const TONE_CLASSES: Record<Tone, string> = {
+  error: 'text-error',
+  warning: 'text-warning',
+  success: 'text-accent',
+  info: '',
+};
 
 /** Short messages that come and go: a failed request, a copied link, a saved setting. */
 @Injectable({ providedIn: 'root' })
@@ -85,23 +91,26 @@ export class Toasts {
   selector: 'app-toasts',
   imports: [Icon, RouterLink, TranslocoPipe],
   template: `
-    <div class="toasts">
+    <div
+      class="pointer-events-none fixed top-[calc(var(--header-offset,var(--header-height))+12px)] right-4 z-60 grid w-[min(380px,calc(100vw-32px))] gap-2.5"
+    >
       @for (toast of toasts.items(); track toast.id) {
         <div
-          class="toast"
+          class="toast pointer-events-auto grid animate-enter grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2.5 rounded border bg-surface-raised py-3 pr-2 pl-3.5 shadow-overlay motion-reduce:animate-none"
+          [class]="toast.tone === 'error' ? 'border-error-border' : 'border-border-strong'"
           [attr.data-tone]="toast.tone"
           [attr.role]="toast.tone === 'error' ? 'alert' : 'status'"
         >
-          <app-icon class="toast-icon" [name]="icon(toast)" />
-          <p>
+          <app-icon class="mt-0.5" [class]="tone(toast)" [name]="icon(toast)" />
+          <p class="m-0 text-md">
             {{ toast.text }}
             @if (toast.link; as link) {
-              <a [routerLink]="link.path">{{ link.label }}</a>
+              <a class="ml-1" [routerLink]="link.path">{{ link.label }}</a>
             }
           </p>
           <button
             type="button"
-            class="ghost small"
+            class="ghost small min-h-7 px-1.5 py-1"
             [attr.aria-label]="'common.dismiss' | transloco"
             (click)="toasts.dismiss(toast.id)"
           >
@@ -110,68 +119,6 @@ export class Toasts {
         </div>
       }
     </div>
-  `,
-  styles: `
-    .toasts {
-      position: fixed;
-      top: calc(var(--header-offset, var(--header-height)) + 12px);
-      right: 16px;
-      z-index: 60;
-      display: grid;
-      gap: 10px;
-      width: min(380px, calc(100vw - 32px));
-      pointer-events: none;
-    }
-    .toast {
-      pointer-events: auto;
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      gap: 10px;
-      align-items: start;
-      padding: 12px 8px 12px 14px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--surface-raised);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      animation: enter 0.18s ease-out;
-    }
-    .toast[data-tone='error'] {
-      border-color: var(--error-border);
-    }
-    .toast[data-tone='error'] .toast-icon {
-      color: var(--error);
-    }
-    .toast[data-tone='success'] .toast-icon {
-      color: var(--accent);
-    }
-    .toast[data-tone='warning'] .toast-icon {
-      color: var(--warning);
-    }
-    .toast-icon {
-      margin-top: 2px;
-    }
-    p {
-      margin: 0;
-      font-size: 14px;
-    }
-    p a {
-      margin-left: 4px;
-    }
-    button {
-      min-height: 28px;
-      padding: 4px 6px;
-    }
-    @keyframes enter {
-      from {
-        opacity: 0;
-        transform: translateY(-6px);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .toast {
-        animation: none;
-      }
-    }
   `,
 })
 export class ToastHost {
@@ -188,5 +135,9 @@ export class ToastHost {
 
   icon(toast: Toast): IconName {
     return TONE_ICONS[toast.tone];
+  }
+
+  tone(toast: Toast): string {
+    return TONE_CLASSES[toast.tone];
   }
 }
