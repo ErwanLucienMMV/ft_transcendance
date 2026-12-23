@@ -67,6 +67,8 @@ test('keeps the header readable at every width for visitors, in English and Fren
   const header = page.getByRole('banner');
   await expect(header.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
   expect(await sweep(page)).toEqual([]);
+  // The header measures itself again at each width, which must not look like a failure.
+  expect(await page.getByText('Something went wrong').count()).toBe(0);
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await languageSelect(page).selectOption('fr');
