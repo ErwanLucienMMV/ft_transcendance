@@ -22,6 +22,7 @@ import {
   timeControlLabel,
   WaitingGame,
 } from './games-api';
+import { ChoiceCard } from './choice-card';
 import { formatClock } from './game-clock';
 import { MatchmakingSearch } from './matchmaking';
 import { tr, TranslationKey } from '../../core/i18n/i18n';
@@ -40,9 +41,8 @@ export const BOT_SUGGESTION_MS = 60_000;
  */
 @Component({
   selector: 'app-play-page',
-  imports: [TranslocoDirective, RouterLink],
+  imports: [ChoiceCard, TranslocoDirective, RouterLink],
   templateUrl: './play-page.html',
-  styleUrl: './play-page.css',
   providers: [MatchmakingSearch],
 })
 export class PlayPage {

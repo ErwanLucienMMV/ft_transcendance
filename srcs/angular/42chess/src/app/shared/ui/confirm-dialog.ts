@@ -11,13 +11,14 @@ import { TranslocoPipe } from '@jsverse/transloco';
   template: `
     <dialog
       #dialog
+      class="w-[min(440px,calc(100vw-32px))] rounded-lg border border-border-strong bg-surface p-6 text-text shadow-dialog backdrop:bg-scrim"
       [attr.aria-labelledby]="id + '-title'"
       [attr.aria-describedby]="id + '-body'"
       (close)="closed()"
     >
-      <h2 [id]="id + '-title'">{{ heading() }}</h2>
-      <div class="dialog-body" [id]="id + '-body'"><ng-content /></div>
-      <div class="dialog-actions">
+      <h2 class="mb-2 text-[19px]" [id]="id + '-title'">{{ heading() }}</h2>
+      <div class="text-muted" [id]="id + '-body'"><ng-content /></div>
+      <div class="mt-5 flex flex-wrap justify-end gap-2.5">
         <button type="button" class="button secondary" autofocus (click)="answer(false)">
           {{ cancelLabel() ?? ('common.cancel' | transloco) }}
         </button>
@@ -26,34 +27,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
         </button>
       </div>
     </dialog>
-  `,
-  styles: `
-    dialog {
-      width: min(440px, calc(100vw - 32px));
-      padding: 24px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
-    }
-    dialog::backdrop {
-      background: rgba(5, 8, 8, 0.6);
-    }
-    h2 {
-      margin: 0 0 8px;
-      font-size: 19px;
-    }
-    .dialog-body {
-      color: var(--muted);
-    }
-    .dialog-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 20px;
-    }
   `,
 })
 export class ConfirmDialog {

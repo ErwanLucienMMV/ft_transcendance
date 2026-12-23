@@ -127,25 +127,32 @@ export function noticeFor({ event, data }: ServerEvent, selfId?: string): Notice
   selector: 'app-social-notices',
   imports: [TranslocoPipe, RouterLink, UserAvatar],
   template: `
-    <div class="notices" aria-live="polite">
+    <div
+      class="pointer-events-none fixed right-4 bottom-4 z-50 grid w-[min(360px,calc(100vw-32px))] gap-2.5"
+      aria-live="polite"
+    >
       @for (notice of notices(); track notice.id) {
-        <div class="notice" role="status" [attr.data-kind]="notice.kind">
+        <div
+          class="notice pointer-events-auto grid grid-cols-[36px_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 rounded border border-accent-line bg-surface p-3.5 shadow-overlay"
+          role="status"
+          [attr.data-kind]="notice.kind"
+        >
           @if (notice.username) {
-            <app-avatar
-              class="notice-avatar"
-              [username]="notice.username"
-              [url]="notice.avatarUrl"
-            />
+            <app-avatar class="size-9" [username]="notice.username" [url]="notice.avatarUrl" />
           } @else {
-            <span class="notice-badge" aria-hidden="true">★</span>
+            <span
+              class="notice-badge grid size-9 place-items-center rounded-full bg-accent-soft text-xl text-accent"
+              aria-hidden="true"
+              >★</span
+            >
           }
           <div class="notice-body">
             @if (notice.title) {
-              <strong>{{ notice.title }}</strong>
+              <strong class="block text-md text-accent">{{ notice.title }}</strong>
             }
-            <p>{{ notice.text }}</p>
+            <p class="m-0 text-md">{{ notice.text }}</p>
           </div>
-          <div class="notice-actions">
+          <div class="col-start-2 flex gap-2">
             <a
               class="button small"
               [routerLink]="notice.link"
@@ -165,57 +172,6 @@ export function noticeFor({ event, data }: ServerEvent, selfId?: string): Notice
         </div>
       }
     </div>
-  `,
-  styles: `
-    .notices {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 50;
-      display: grid;
-      gap: 10px;
-      width: min(360px, calc(100vw - 32px));
-      pointer-events: none;
-    }
-    .notice {
-      pointer-events: auto;
-      display: grid;
-      grid-template-columns: 36px minmax(0, 1fr);
-      gap: 10px 12px;
-      align-items: center;
-      padding: 14px;
-      border: 1px solid var(--accent-line);
-      border-radius: var(--radius);
-      background: var(--surface);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-    .notice p {
-      margin: 0;
-      font-size: 14px;
-    }
-    .notice-body strong {
-      display: block;
-      color: var(--accent);
-      font-size: 14px;
-    }
-    .notice-avatar,
-    .notice-badge {
-      width: 36px;
-      height: 36px;
-    }
-    .notice-badge {
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 20px;
-    }
-    .notice-actions {
-      grid-column: 2;
-      display: flex;
-      gap: 8px;
-    }
   `,
 })
 export class SocialNotices {

@@ -6,9 +6,9 @@ import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-home-page',
+  host: { class: 'block' },
   imports: [TranslocoDirective, RouterLink, ChessArtwork],
   templateUrl: './home-page.html',
-  styleUrl: './home-page.css',
 })
 export class HomePage {
   protected readonly session = inject(AuthSession);

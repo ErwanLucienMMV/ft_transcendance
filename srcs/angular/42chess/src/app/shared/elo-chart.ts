@@ -21,63 +21,37 @@ const PAD = 8;
   imports: [TranslocoPipe],
   template: `
     @if (chart(); as c) {
-      <figure>
+      <figure class="m-0 grid gap-1.5">
         <svg
+          class="h-40 w-full overflow-visible"
           [attr.viewBox]="'0 0 ' + width + ' ' + height"
           preserveAspectRatio="none"
           role="img"
           [attr.aria-label]="c.label"
         >
           <line
-            class="grid"
+            class="stroke-border"
+            stroke-dasharray="4 4"
+            vector-effect="non-scaling-stroke"
             [attr.x1]="0"
             [attr.x2]="width"
             [attr.y1]="c.startY"
             [attr.y2]="c.startY"
           />
-          <polygon class="area" [attr.points]="c.area" />
-          <polyline class="line" [attr.points]="c.line" />
+          <polygon class="fill-accent-soft" [attr.points]="c.area" />
+          <polyline
+            class="fill-none stroke-accent stroke-2"
+            stroke-linejoin="round"
+            vector-effect="non-scaling-stroke"
+            [attr.points]="c.line"
+          />
         </svg>
-        <figcaption>
+        <figcaption class="flex justify-between text-sm text-muted tabular-nums">
           <span>{{ 'shared.eloScale.low' | transloco: { value: c.low } }}</span>
           <span>{{ 'shared.eloScale.high' | transloco: { value: c.high } }}</span>
           <span>{{ 'shared.eloScale.now' | transloco: { value: c.now } }}</span>
         </figcaption>
       </figure>
-    }
-  `,
-  styles: `
-    figure {
-      margin: 0;
-      display: grid;
-      gap: 6px;
-    }
-    svg {
-      width: 100%;
-      height: 160px;
-      overflow: visible;
-    }
-    .grid {
-      stroke: var(--border);
-      stroke-dasharray: 4 4;
-      vector-effect: non-scaling-stroke;
-    }
-    .area {
-      fill: var(--accent-soft);
-    }
-    .line {
-      fill: none;
-      stroke: var(--accent);
-      stroke-width: 2;
-      stroke-linejoin: round;
-      vector-effect: non-scaling-stroke;
-    }
-    figcaption {
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      font-size: 13px;
-      font-variant-numeric: tabular-nums;
     }
   `,
 })

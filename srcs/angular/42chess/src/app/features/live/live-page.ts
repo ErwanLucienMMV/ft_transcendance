@@ -37,7 +37,6 @@ export const LIVE_FILTERS: readonly Filter[] = ['All', 'Bullet', 'Blitz', 'Rapid
   selector: 'app-live-page',
   imports: [TranslocoDirective, Alert, EmptyState, RouterLink, Segmented],
   templateUrl: './live-page.html',
-  styleUrl: './live-page.css',
 })
 export class LivePage {
   private readonly api = inject(GamesApi);

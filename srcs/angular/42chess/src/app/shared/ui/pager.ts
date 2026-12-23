@@ -8,7 +8,10 @@ import { Icon } from './icon';
   imports: [Icon, TranslocoPipe],
   template: `
     @if (pages() > 1) {
-      <nav class="pager" [attr.aria-label]="label() ?? ('common.pages' | transloco)">
+      <nav
+        class="pager mt-4 flex flex-wrap items-center justify-between gap-3"
+        [attr.aria-label]="label() ?? ('common.pages' | transloco)"
+      >
         <button
           type="button"
           class="button secondary"
@@ -17,7 +20,7 @@ import { Icon } from './icon';
         >
           <app-icon name="chevron-left" />{{ 'common.previous' | transloco }}
         </button>
-        <span aria-current="page">{{
+        <span class="text-md text-muted tabular-nums" aria-current="page">{{
           'common.pageOf' | transloco: { page: page(), pages: pages() }
         }}</span>
         <button
@@ -29,21 +32,6 @@ import { Icon } from './icon';
           {{ 'common.next' | transloco }}<app-icon name="chevron-right" />
         </button>
       </nav>
-    }
-  `,
-  styles: `
-    .pager {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 16px;
-    }
-    span {
-      color: var(--muted);
-      font-size: 14px;
-      font-variant-numeric: tabular-nums;
     }
   `,
 })

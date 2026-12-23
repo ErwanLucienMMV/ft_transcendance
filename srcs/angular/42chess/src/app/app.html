@@ -1,67 +1,81 @@
 <ng-container *transloco="let t">
-  <a class="skip-link" href="#main-content">{{ t('app.skip') }}</a>
-  <header class="site-header" appHeaderLayout>
-    <div class="header-inner">
-      <a class="brand" routerLink="/" [attr.aria-label]="t('app.home')">
-        <span class="brand-mark" aria-hidden="true"
-          ><svg viewBox="0 0 64 64"><use href="/chess-pieces.svg#knight" /></svg
+  <a
+    class="fixed -top-25 left-4 z-30 rounded-sm bg-accent px-5 py-3 text-accent-ink focus:top-3"
+    href="#main-content"
+    >{{ t('app.skip') }}</a
+  >
+  <header
+    class="site-header sticky top-0 z-20 border-b border-border bg-header backdrop-blur-md backdrop-saturate-140"
+    appHeaderLayout
+  >
+    <div
+      class="header-inner mx-auto flex min-h-(--header-height) max-w-page items-center gap-7 px-(--gutter)"
+    >
+      <a
+        class="brand inline-flex flex-none items-center gap-2.5 text-text no-underline"
+        routerLink="/"
+        [attr.aria-label]="t('app.home')"
+      >
+        <span class="grid size-8 place-items-center rounded-[9px] bg-accent" aria-hidden="true"
+          ><svg class="h-5.5 w-5 fill-accent-ink" viewBox="0 0 64 64">
+            <use href="/chess-pieces.svg#knight" /></svg
         ></span>
-        <span class="brand-name">42<span>chess</span></span>
+        <span class="brand-name font-display text-[18px] font-bold tracking-[-0.03em]"
+          >42<span class="ml-px font-medium text-muted">chess</span></span
+        >
       </a>
-      <nav class="main-nav" [attr.aria-label]="t('app.mainNavigation')">
-        <a routerLink="/play" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-          t('app.nav.play')
-        }}</a>
-        <a routerLink="/puzzle" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-          t('app.nav.puzzle')
-        }}</a>
-        <a routerLink="/live" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-          t('app.nav.live')
-        }}</a>
-        <a routerLink="/leaderboard" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-          t('app.nav.leaderboard')
-        }}</a>
-        <a routerLink="/board" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-          t('app.nav.board')
-        }}</a>
-        @if (session.user()) {
-          <a routerLink="/history" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-            t('app.nav.history')
-          }}</a>
-          <a routerLink="/friends" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-            t('app.nav.friends')
-          }}</a>
-          <a routerLink="/messages" routerLinkActive="active" ariaCurrentWhenActive="page"
-            >{{ t('app.nav.messages') }}
-            @if (unread.total(); as count) {
-              <app-badge tone="accent" class="nav-count" data-unread
+      <nav
+        class="main-nav relative flex min-w-0 flex-1 items-center gap-0.5 [scrollbar-width:none]"
+        [attr.aria-label]="t('app.mainNavigation')"
+      >
+        @for (link of links(); track link.path) {
+          <a
+            class="rounded-sm px-3 py-[7px] text-md font-medium whitespace-nowrap text-muted no-underline hover:bg-field hover:text-text aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent"
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >{{ t(link.label) }}
+            @if (link.path === '/messages' && unread.total(); as count) {
+              <app-badge tone="accent" class="ml-1.5 align-[1px]" data-unread
                 >{{ count }}<span class="sr-only">{{ t('app.nav.unread') }}</span></app-badge
               >
             }
           </a>
         }
       </nav>
-      <nav class="account" [attr.aria-label]="t('app.account')">
+      <nav
+        class="account ml-auto flex flex-none items-center gap-1.5"
+        [attr.aria-label]="t('app.account')"
+      >
         @if (session.user(); as user) {
           <a
-            class="account-link"
+            class="account-link inline-flex items-center gap-[9px] rounded-full border border-border py-1 pr-2.5 pl-1 text-md font-medium text-text no-underline hover:border-border-strong hover:bg-field aria-[current=page]:border-border-strong aria-[current=page]:bg-field"
             [routerLink]="['/players', user.id]"
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
             [attr.aria-label]="t('app.yourProfile', { name: user.username })"
           >
-            <app-avatar class="avatar" [username]="user.username" [url]="user.avatarUrl" />
-            <span class="account-name">{{ user.username }}</span>
-            <span class="account-elo" aria-hidden="true">{{ user.elo }}</span>
+            <app-avatar
+              class="size-7 rounded-full font-display text-sm font-bold"
+              [username]="user.username"
+              [url]="user.avatarUrl"
+            />
+            <span class="account-name max-w-[14ch] truncate">{{ user.username }}</span>
+            <span
+              class="account-elo font-display text-sm text-muted tabular-nums"
+              aria-hidden="true"
+              >{{ user.elo }}</span
+            >
           </a>
           <a
-            class="nav-settings"
+            class="grid size-9 place-items-center rounded-full text-muted hover:bg-field hover:text-text aria-[current=page]:bg-field aria-[current=page]:text-text"
             routerLink="/settings"
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
             [attr.aria-label]="t('app.settings')"
             [title]="t('app.settings')"
             ><svg
+              class="size-[19px] fill-none stroke-current stroke-[1.8]"
               viewBox="0 0 24 24"
               aria-hidden="true"
               stroke-linecap="round"
@@ -77,7 +91,7 @@
           </button>
         } @else {
           <a
-            class="nav-login button ghost small"
+            class="nav-login button ghost small aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent"
             routerLink="/login"
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
@@ -94,24 +108,36 @@
       </nav>
     </div>
   </header>
-  <main id="main-content" tabindex="-1">
+  <main id="main-content" class="w-full flex-1" tabindex="-1">
     <router-outlet />
   </main>
   <app-toasts />
   @if (session.user()) {
     <app-social-notices />
   }
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <span class="footer-brand"
-        >42 Chess <span aria-hidden="true">·</span> {{ t('app.footerBrand') }}</span
-      >
-      <nav class="footer-links" [attr.aria-label]="t('app.help')">
-        <a routerLink="/rules">{{ t('app.gameRules') }}</a>
-        <a routerLink="/status">{{ t('app.serviceStatus') }}</a>
-        <a routerLink="/design">{{ t('app.designSystem') }}</a>
+  <footer class="border-t border-border">
+    <div
+      class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-3 px-(--gutter) py-5.5 text-sm text-faint"
+    >
+      <span>42 Chess <span aria-hidden="true">·</span> {{ t('app.footerBrand') }}</span>
+      <nav class="ml-auto flex gap-5" [attr.aria-label]="t('app.help')">
+        <a
+          class="text-muted no-underline hover:text-text focus-visible:text-text"
+          routerLink="/rules"
+          >{{ t('app.gameRules') }}</a
+        >
+        <a
+          class="text-muted no-underline hover:text-text focus-visible:text-text"
+          routerLink="/status"
+          >{{ t('app.serviceStatus') }}</a
+        >
+        <a
+          class="text-muted no-underline hover:text-text focus-visible:text-text"
+          routerLink="/design"
+          >{{ t('app.designSystem') }}</a
+        >
       </nav>
-      <div class="footer-prefs">
+      <div class="flex basis-full flex-wrap items-center justify-end gap-2.5">
         <app-segmented
           class="footer-theme"
           [label]="t('app.theme')"
@@ -119,11 +145,19 @@
           [value]="preferences.theme()"
           (valueChange)="preferences.setTheme($event)"
         />
-        <app-language-select class="footer-language" />
+        <app-language-select />
       </div>
-      <nav class="footer-links" [attr.aria-label]="t('app.legal')">
-        <a routerLink="/privacy">{{ t('app.privacy') }}</a>
-        <a routerLink="/terms">{{ t('app.terms') }}</a>
+      <nav class="flex gap-5" [attr.aria-label]="t('app.legal')">
+        <a
+          class="text-muted no-underline hover:text-text focus-visible:text-text"
+          routerLink="/privacy"
+          >{{ t('app.privacy') }}</a
+        >
+        <a
+          class="text-muted no-underline hover:text-text focus-visible:text-text"
+          routerLink="/terms"
+          >{{ t('app.terms') }}</a
+        >
       </nav>
     </div>
   </footer>

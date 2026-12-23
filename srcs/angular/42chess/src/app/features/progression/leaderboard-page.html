@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <section class="leaderboard-page page narrow" aria-labelledby="leaderboard-title">
-    <header class="page-head">
+    <header class="page-head gap-4">
       <div>
         <span class="eyebrow">{{ t('progression.leaderboard.eyebrow') }}</span>
         <h1 id="leaderboard-title">{{ t('progression.leaderboard.title') }}</h1>
@@ -10,9 +10,9 @@
         </p>
       </div>
       @if (myRank(); as rank) {
-        <div class="my-rank" role="status">
+        <div class="my-rank grid justify-items-end gap-1 text-sm text-muted" role="status">
           <span>{{ t('progression.leaderboard.yourRank') }}</span>
-          <strong>#{{ rank }}</strong>
+          <strong class="font-display text-2xl text-accent">#{{ rank }}</strong>
           @if (!meShown()) {
             <button type="button" class="button secondary small" (click)="showMine()">
               {{ t('progression.leaderboard.showMine') }}
@@ -36,36 +36,61 @@
           <a class="button" routerLink="/play">{{ t('progression.leaderboard.play') }}</a>
         </app-empty-state>
       } @else {
-        <table class="board" [attr.aria-busy]="loading()">
+        <table
+          class="w-full border-collapse overflow-hidden rounded-lg border border-border bg-surface tabular-nums cells:border-b cells:border-border cells:px-3.5 cells:py-2.5 cells:text-left max-sm:cells:px-2.5 max-sm:cells:py-2 max-[361px]:cells:px-1.5"
+          [attr.aria-busy]="loading()"
+        >
           <caption class="sr-only">
             {{
               t('progression.leaderboard.caption', { page: page(), pages: pages() })
             }}
           </caption>
-          <thead>
+          <thead class="cells:text-sm cells:font-medium cells:text-muted">
             <tr>
               <th scope="col">{{ t('progression.leaderboard.rank') }}</th>
               <th scope="col">{{ t('progression.leaderboard.player') }}</th>
               <th scope="col">{{ t('progression.leaderboard.rating') }}</th>
-              <th scope="col" class="wide">{{ t('progression.leaderboard.record') }}</th>
+              <th class="wide max-sm:hidden" scope="col">
+                {{ t('progression.leaderboard.record') }}
+              </th>
               <th scope="col">{{ t('progression.leaderboard.level') }}</th>
             </tr>
           </thead>
           <tbody>
             @for (row of list; track row.id) {
-              <tr [class.me]="mine(row)" [attr.aria-current]="mine(row) ? 'true' : null">
-                <td class="rank">{{ row.rank }}</td>
-                <th scope="row">
-                  <a class="player" [routerLink]="['/players', row.id]">
-                    <app-avatar class="avatar" [username]="row.username" [url]="row.avatarUrl" />
-                    <span>{{ row.username }}</span>
+              <tr
+                class="aria-[current=true]:bg-accent-soft"
+                [class.me]="mine(row)"
+                [attr.aria-current]="mine(row) ? 'true' : null"
+              >
+                <td class="rank font-display font-semibold" [class.text-accent]="mine(row)">
+                  {{ row.rank }}
+                </td>
+                <th class="font-medium max-[700px]:w-full max-[700px]:max-w-0" scope="row">
+                  <a
+                    class="player flex min-w-0 items-center gap-2.5 text-inherit no-underline"
+                    [routerLink]="['/players', row.id]"
+                  >
+                    <app-avatar
+                      class="size-7 flex-none"
+                      [username]="row.username"
+                      [url]="row.avatarUrl"
+                    />
+                    <span class="truncate min-[700px]:max-w-[24ch] lg:max-w-[36ch]">{{
+                      row.username
+                    }}</span>
                     @if (mine(row)) {
-                      <small>{{ t('progression.leaderboard.you') }}</small>
+                      <small
+                        class="rounded-full bg-accent px-1.5 py-px text-2xs font-semibold text-accent-ink"
+                        >{{ t('progression.leaderboard.you') }}</small
+                      >
                     }
                   </a>
                 </th>
-                <td class="elo">{{ row.elo }}</td>
-                <td class="wide">{{ row.gamesWon }} · {{ row.gamesDraw }} · {{ row.gamesLost }}</td>
+                <td class="elo font-display font-semibold text-accent">{{ row.elo }}</td>
+                <td class="wide whitespace-nowrap max-sm:hidden">
+                  {{ row.gamesWon }} · {{ row.gamesDraw }} · {{ row.gamesLost }}
+                </td>
                 <td>{{ row.level }}</td>
               </tr>
             }

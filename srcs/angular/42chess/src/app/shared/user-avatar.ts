@@ -37,7 +37,13 @@ export function avatarHue(username: string): number {
   template: `
     @if (src(); as url) {
       @if (!failed()) {
-        <img [src]="url" alt="" referrerpolicy="no-referrer" (error)="failed.set(true)" />
+        <img
+          class="block size-full rounded-[inherit] object-cover"
+          [src]="url"
+          alt=""
+          referrerpolicy="no-referrer"
+          (error)="failed.set(true)"
+        />
       } @else {
         {{ letter() }}
       }
@@ -47,29 +53,12 @@ export function avatarHue(username: string): number {
   `,
   host: {
     'aria-hidden': 'true',
-    class: 'user-avatar',
-    '[class.has-picture]': 'src() && !failed()',
-    '[style.--avatar-hue]': 'hue()',
+    class: 'inline-grid place-items-center overflow-hidden leading-none',
+    '[class.has-picture]': 'pictured()',
+    // The colour of the player, over whatever the page gives the box around a picture.
+    '[style.background]': "pictured() ? null : 'hsl(' + hue() + ' 42% 32%)'",
+    '[style.color]': "pictured() ? null : 'hsl(' + hue() + ' 70% 92%)'",
   },
-  styles: `
-    :host {
-      display: inline-grid;
-      place-items: center;
-      overflow: hidden;
-      line-height: 1;
-    }
-    :host(.user-avatar:not(.has-picture)) {
-      background: hsl(var(--avatar-hue) 42% 32%);
-      color: hsl(var(--avatar-hue) 70% 92%);
-    }
-    img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-      border-radius: inherit;
-    }
-  `,
 })
 export class UserAvatar {
   private readonly base = inject(API_BASE_URL);
@@ -78,6 +67,7 @@ export class UserAvatar {
   readonly src = computed(() => avatarSource(this.url(), this.base));
   /** Reset whenever the picture changes: a new upload deserves a new try. */
   readonly failed = linkedSignal({ source: this.src, computation: () => false });
+  readonly pictured = computed(() => this.src() !== null && !this.failed());
   readonly letter = computed(() => [...this.username()][0]?.toUpperCase() ?? '?');
   readonly hue = computed(() => avatarHue(this.username()));
 }

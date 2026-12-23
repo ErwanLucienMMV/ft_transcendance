@@ -51,7 +51,7 @@ describe('Status page', () => {
     [...element.querySelectorAll('.services li')].map((li) => [
       li.querySelector('strong')?.textContent,
       li.querySelector('.state span:not(.dot)')?.textContent,
-      li.className,
+      li.getAttribute('data-state'),
     ]);
 
   it('says everything works, service by service, with the last backup', () => {

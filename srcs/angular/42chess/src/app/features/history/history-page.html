@@ -22,16 +22,29 @@
           <a class="button" routerLink="/play">{{ t('history.play') }}</a>
         </app-empty-state>
       } @else {
-        <ol class="games rows" [attr.aria-busy]="loading()">
+        <ol class="games rows aria-busy:opacity-60" [attr.aria-busy]="loading()">
           @for (item of list.items; track item.id) {
             <li>
-              <a class="game" [routerLink]="['/replay', item.id]">
-                <span class="outcome" [attr.data-outcome]="item.outcome">{{ outcome(item) }}</span>
-                <span class="who">
-                  <strong>{{ t('history.versus', { name: opponent(item) }) }}</strong>
-                  <small>{{ details(item) }}</small>
+              <a
+                class="game grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-4 px-4.5 py-3.5 text-inherit no-underline hover:bg-surface-raised focus-visible:bg-surface-raised max-sm:grid-cols-[64px_minmax(0,1fr)]"
+                [routerLink]="['/replay', item.id]"
+              >
+                <span
+                  class="outcome justify-self-start rounded-full bg-field px-2.5 py-[3px] font-display text-sm font-semibold text-muted data-[outcome=LOSS]:bg-error-bg data-[outcome=LOSS]:text-error data-[outcome=WIN]:bg-accent-soft data-[outcome=WIN]:text-accent"
+                  [attr.data-outcome]="item.outcome"
+                  >{{ outcome(item) }}</span
+                >
+                <span class="grid min-w-0 gap-0.5">
+                  <strong class="truncate font-semibold">{{
+                    t('history.versus', { name: opponent(item) })
+                  }}</strong>
+                  <small class="truncate text-sm text-muted">{{ details(item) }}</small>
                 </span>
-                <time [attr.datetime]="item.endedAt">{{ item.endedAt | localDate: 'medium' }}</time>
+                <time
+                  class="text-sm text-muted max-sm:col-start-2"
+                  [attr.datetime]="item.endedAt"
+                  >{{ item.endedAt | localDate: 'medium' }}</time
+                >
               </a>
             </li>
           }
