@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by emaigne, galmarti, hcombaud.*
+*This project has been created as part of the 42 curriculum by emaigne, galmarti, hcombaud, vcucuiet.*
 
 # 42 Chess
 
@@ -161,10 +161,7 @@ technical decisions are taken together at the weekly meeting (see
 | **emaigne** (Erwan Maigne-Montamat) | Developer; shared product, planning and technical decisions | Social back end (friends, presence, private messages), matchmaking and Elo rating, daily puzzle, metrics and Grafana dashboards, backups, CI. |
 | **galmarti** | Developer; shared product, planning and technical decisions | C++ chess rules engine and computer opponent, their integration in the API (games, bots), puzzle validation. |
 | **hcombaud** (Tatoub) | Developer; shared product, planning and technical decisions | Angular front end, real-time games and spectating, OAuth and sessions, account management, progression, alerts and status page, security hardening, translations, documentation. |
-
-Former member: **ntassin** (Nicolas Tassin) built the first authentication (registration,
-email verification, sign-in, two-factor authentication), the users module and the email
-service before leaving the team.
+| **vcucuiet** (Vitalie) | Developer; Mostly PRs reviews, documentation help, and Q&A ingeneering |
 
 ## Project Management
 
@@ -238,11 +235,11 @@ UUIDs; all dates are `timestamptz`.
 
 | Feature | Description | Member(s) |
 | --- | --- | --- |
-| Registration and sign-in | Account with email verification, sign-in by username or email, sessions renewed by an httpOnly refresh cookie and revocable, rate-limited routes | ntassin, hcombaud |
-| Two-factor authentication | TOTP with QR code, 10 single-use recovery codes, lock after repeated wrong codes | ntassin, hcombaud |
+| Registration and sign-in | Account with email verification, sign-in by username or email, sessions renewed by an httpOnly refresh cookie and revocable, rate-limited routes | vcucuiet, hcombaud |
+| Two-factor authentication | TOTP with QR code, 10 single-use recovery codes, lock after repeated wrong codes | vcucuiet, hcombaud |
 | Remote sign-in | Google, GitHub and 42 (OAuth 2.0 with PKCE), linking and unlinking from the settings | hcombaud |
 | Account management | Profile, avatar upload, password change and reset, data export, account deletion | hcombaud |
-| Email service | Verification, password and alert emails over SMTP | ntassin |
+| Email service | Verification, password and alert emails over SMTP | vcucuiet |
 | Chess rules engine | Legal moves, check, mate, draws and repetition counting, as a C++ WebSocket service | galmarti |
 | Online games | Real-time moves, server clocks, draw offers and claims, resignation, abandonment, aborts, rated and casual games, PGN | hcombaud, emaigne, galmarti |
 | Matchmaking and Elo | Queue by time control with a widening Elo window, rating updates and history | emaigne |
@@ -268,10 +265,10 @@ UUIDs; all dates are `timestamptz`.
 | Web: ORM | Minor | 1 | TypeORM entities and versioned migrations on PostgreSQL. | all |
 | Web: custom design system | Minor | 1 | Tokens for colours, type and icons, 16 reusable components, a living guide at `/design`. | hcombaud |
 | Accessibility: multiple languages | Minor | 1 | English, French and Spanish with Transloco, switcher in the footer and settings, every text translated. | hcombaud |
-| User management: standard user management | Major | 2 | Profile and avatar, friends and online status, profile pages with stats and history. | hcombaud, ntassin |
+| User management: standard user management | Major | 2 | Profile and avatar, friends and online status, profile pages with stats and history. | hcombaud, vcucuiet |
 | User management: game statistics and match history | Minor | 1 | Results, rating curve, rank and full game history with replay. | hcombaud, emaigne |
 | User management: remote authentication (OAuth 2.0) | Minor | 1 | Google, GitHub and 42 with PKCE. | hcombaud |
-| User management: complete 2FA | Minor | 1 | TOTP, recovery codes, enable and disable from the settings. | ntassin, hcombaud |
+| User management: complete 2FA | Minor | 1 | TOTP, recovery codes, enable and disable from the settings. | vcucuiet, hcombaud |
 | AI: AI opponent | Major | 2 | Native C++ bot with alpha-beta search and three levels that play like a human (opening book, varied and imperfect choices, think time). | galmarti, hcombaud |
 | Gaming: complete web-based game | Major | 2 | Chess with every FIDE ending, clocks and a clear game page. | galmarti, hcombaud |
 | Gaming: remote players | Major | 2 | Two players on separate computers, server-side validation, disconnection and abandonment handled. | hcombaud, emaigne |
@@ -312,7 +309,7 @@ system, the translations and this documentation. Challenges: keeping one consist
 across reconnections, refreshed sessions and many tabs, and translating every text of a large
 interface without leaving any behind (checked by tests).
 
-**ntassin** (former member) built the first authentication: registration, email verification,
+**vcucuiet** (former member) built the first authentication: registration, email verification,
 password sign-in, two-factor authentication, the users module and the forgemail email service.
 
 <!-- TODO(team): review these summaries and add the difficulties each member wants to highlight. -->
