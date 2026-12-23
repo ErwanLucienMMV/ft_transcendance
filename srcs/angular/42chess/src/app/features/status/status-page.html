@@ -84,7 +84,7 @@
       </section>
     }
 
-    <footer class="checked flex items-center justify-end gap-3 text-md text-muted">
+    <footer class="checked flex flex-wrap items-center justify-end gap-3 text-md text-muted">
       @if (report(); as r) {
         <span>{{ t('status.checkedAt', { time: r.checkedAt | localDate: 'HH:mm:ss' }) }}</span>
       }

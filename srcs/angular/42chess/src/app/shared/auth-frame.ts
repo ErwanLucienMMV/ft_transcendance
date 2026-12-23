@@ -14,7 +14,7 @@ import type { TranslationKey } from '../core/i18n/i18n';
         [class]="
           aside()
             ? 'mx-auto max-w-page grid-cols-[minmax(0,1fr)_440px] items-center gap-16 px-(--gutter) max-[901px]:grid-cols-1'
-            : 'items-start px-5 max-[701px]:px-4'
+            : 'grid-cols-1 items-start px-5 max-[701px]:px-4'
         "
       >
         @if (aside()) {

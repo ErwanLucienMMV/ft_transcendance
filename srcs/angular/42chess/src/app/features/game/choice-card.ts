@@ -8,7 +8,7 @@ import { Directive } from '@angular/core';
   selector: 'label[appChoiceCard]',
   host: {
     class:
-      'choice relative grid cursor-pointer content-start gap-0.5 rounded border px-3.5 py-3 ' +
+      'choice relative grid cursor-pointer content-start gap-0.5 rounded border px-3.5 py-3 max-[341px]:px-2.5 ' +
       'border-border-strong bg-field hover:bg-field-hover ' +
       'has-checked:border-accent has-checked:bg-accent-soft has-checked:inset-ring ' +
       'has-checked:inset-ring-accent has-checked:[&>strong]:text-accent ' +
