@@ -111,10 +111,12 @@ export class GamePage {
   readonly retryingBot = signal(false);
   readonly retryError = signal<string | null>(null);
   readonly copied = signal(false);
+  /** The position being played. A signal of its own, so that a clock update does not change it. */
+  private readonly playedFen = computed(() => (this.active() ? this.game()?.board.fen : undefined));
   /** With move confirmation on, the move waiting for "Confirm", in the position it was chosen in. */
   readonly unconfirmed = linkedSignal<string | undefined, BoardMove | null>({
     // A new position or the end of the game (flag, resignation) drops it.
-    source: () => (this.active() ? this.game()?.board.fen : undefined),
+    source: this.playedFen,
     computation: () => null,
   });
   /** "Nf3": the move waiting for confirmation, as the move list will show it. */

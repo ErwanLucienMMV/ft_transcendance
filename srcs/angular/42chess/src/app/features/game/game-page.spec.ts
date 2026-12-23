@@ -427,13 +427,20 @@ describe('Live game page', () => {
     const preferences = TestBed.inject(Preferences);
     preferences.setConfirmMoves(true);
     try {
-      const { element, click, state, button } = setup();
+      const { element, click, state, button, render } = setup();
       state();
       click('[data-square="g1"]');
       click('[data-square="f3"]');
       expect(transport.send).not.toHaveBeenCalledWith('MAKE_MOVE', expect.anything());
       expect(text(element, '[data-confirm-move] p')).toBe('Play Nf3?');
       expect(element.querySelector('[data-square="f3"] svg')).not.toBeNull();
+      // The clock is updated every second: the question stays until the player answers.
+      events.next({
+        event: 'CLOCK_UPDATE',
+        data: { gameId: id, clocks: { white: 290_000, black: 300_000 } },
+      });
+      render();
+      expect(text(element, '[data-confirm-move] p')).toBe('Play Nf3?');
       button('Cancel')!.click();
       TestBed.tick();
       expect(element.querySelector('[data-confirm-move]')).toBeNull();
