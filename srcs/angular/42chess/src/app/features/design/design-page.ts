@@ -20,7 +20,7 @@ import { UserAvatar } from '../../shared/user-avatar';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { tr, TranslationKey } from '../../core/i18n/i18n';
 
-/** Colour tokens of styles.css, grouped as the guide shows them. */
+/** Colour tokens of styles/base.css, grouped as the guide shows them. */
 export const PALETTE: readonly { group: string; tokens: readonly string[] }[] = [
   {
     group: 'Surfaces',

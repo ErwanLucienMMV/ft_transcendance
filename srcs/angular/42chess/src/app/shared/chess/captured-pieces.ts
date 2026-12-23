@@ -16,46 +16,28 @@ const NAMES = {
   selector: 'app-captured-pieces',
   template: `
     @if (taken().length || lead() > 0) {
-      <span class="captured" [attr.aria-label]="spoken()">
+      <span
+        class="inline-flex min-h-4.5 flex-wrap items-center text-xs font-semibold text-muted"
+        [attr.aria-label]="spoken()"
+      >
         @for (piece of taken(); track $index) {
-          <svg viewBox="0 0 64 64" aria-hidden="true" [class]="'piece ' + victimColor()">
+          <svg
+            viewBox="0 0 64 64"
+            aria-hidden="true"
+            class="-mr-[5px] size-4.5 fill-current"
+            [class]="
+              color() === 'BLACK'
+                ? 'stroke-piece-white-line stroke-2 text-piece-white'
+                : 'stroke-piece-black-line stroke-[1.2] text-piece-black'
+            "
+          >
             <use [attr.href]="'/chess-pieces.svg#' + piece" />
           </svg>
         }
         @if (lead() > 0) {
-          <span class="lead" aria-hidden="true">+{{ lead() }}</span>
+          <span class="ml-[9px]" aria-hidden="true">+{{ lead() }}</span>
         }
       </span>
-    }
-  `,
-  styles: `
-    .captured {
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      min-height: 18px;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .piece {
-      width: 18px;
-      height: 18px;
-      margin-right: -5px;
-      fill: currentColor;
-    }
-    .piece.white {
-      color: #fffde9;
-      stroke: #243329;
-      stroke-width: 2;
-    }
-    .piece.black {
-      color: #1c2922;
-      stroke: #e2e6d8;
-      stroke-width: 1.2;
-    }
-    .lead {
-      margin-left: 9px;
     }
   `,
 })
@@ -70,7 +52,6 @@ export class CapturedPieces {
       return null;
     }
   });
-  readonly victimColor = computed(() => (this.color() === 'WHITE' ? 'black' : 'white'));
   readonly taken = computed(() =>
     (this.material()?.captured[this.color() === 'WHITE' ? 'w' : 'b'] ?? []).map(
       (type) => NAMES[type],

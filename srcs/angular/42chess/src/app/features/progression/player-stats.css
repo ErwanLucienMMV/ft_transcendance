@@ -1,5 +1,6 @@
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .stats {
@@ -117,6 +118,25 @@ h2 small {
 }
 @media (max-width: 760px) {
   .stat-columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Where the table has the least room, its French and Spanish headings need every pixel. */
+@media (max-width: 445px), (min-width: 761px) and (max-width: 890px) {
+  .results th,
+  .results td {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 380px) {
+  .results {
+    font-size: 13px;
+  }
+  .results th,
+  .results td {
+    padding-inline: 2px;
+  }
+  .results thead th {
+    font-size: 11px;
   }
 }

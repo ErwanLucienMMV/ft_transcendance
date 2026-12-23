@@ -8,12 +8,16 @@ import { TranslocoDirective } from '@jsverse/transloco';
   imports: [TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
-      <div class="level-head">
-        <strong>{{ t('shared.level.title', { level: progress().level }) }}</strong>
-        <span>{{ progress().xp }} / {{ progress().nextLevelXp }} XP</span>
+      <div class="flex justify-between gap-3 tabular-nums">
+        <strong class="font-display text-accent">{{
+          t('shared.level.title', { level: progress().level })
+        }}</strong>
+        <span class="text-sm text-muted"
+          >{{ progress().xp }} / {{ progress().nextLevelXp }} XP</span
+        >
       </div>
       <div
-        class="track"
+        class="h-2.5 overflow-hidden rounded-full bg-field"
         role="progressbar"
         [attr.aria-label]="t('shared.level.progress', { level: progress().level + 1 })"
         [attr.aria-valuemin]="progress().levelXp"
@@ -23,47 +27,17 @@ import { TranslocoDirective } from '@jsverse/transloco';
           t('shared.level.remaining', { xp: remaining(), level: progress().level + 1 })
         "
       >
-        <span class="fill" [style.width.%]="percent()"></span>
+        <span
+          class="block h-full rounded-[inherit] bg-accent transition-[width] duration-400 ease-[ease]"
+          [style.width.%]="percent()"
+        ></span>
       </div>
-      <small>{{
+      <small class="text-sm text-muted">{{
         t('shared.level.remaining', { xp: remaining(), level: progress().level + 1 })
       }}</small>
     </ng-container>
   `,
-  styles: `
-    :host {
-      display: grid;
-      gap: 6px;
-    }
-    .level-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-    .level-head strong {
-      font-family: var(--font-display);
-      color: var(--accent);
-    }
-    .level-head span,
-    small {
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .track {
-      height: 10px;
-      border-radius: 999px;
-      background: var(--field);
-      overflow: hidden;
-    }
-    .fill {
-      display: block;
-      height: 100%;
-      border-radius: inherit;
-      background: var(--accent);
-      transition: width 0.4s ease;
-    }
-  `,
+  host: { class: 'grid gap-1.5' },
 })
 export class LevelBar {
   readonly progress = input.required<LevelProgress>();

@@ -18,4 +18,16 @@ describe('Global error handling', () => {
     expect(toast).toMatchObject({ tone: 'error', text: 'Something went wrong. Please try again.' });
     expect(toast.text).not.toContain(failure.message);
   });
+
+  it('stays quiet when the browser postpones a measure while the window is resized', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: ErrorHandler, useClass: GlobalErrorHandler }],
+    });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    TestBed.inject(ErrorHandler).handleError(
+      new Error('ResizeObserver loop completed with undelivered notifications.'),
+    );
+    expect(log).not.toHaveBeenCalled();
+    expect(TestBed.inject(Toasts).items()).toEqual([]);
+  });
 });

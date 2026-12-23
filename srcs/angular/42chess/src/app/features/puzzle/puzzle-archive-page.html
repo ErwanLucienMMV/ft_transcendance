@@ -28,12 +28,17 @@
         <ol class="puzzles rows" [attr.aria-busy]="loading()">
           @for (item of list; track item.date) {
             <li>
-              <a [routerLink]="['/puzzle', item.id]">
+              <a
+                class="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 px-4 py-3 text-inherit tabular-nums no-underline hover:bg-surface-raised focus-visible:bg-surface-raised"
+                [routerLink]="['/puzzle', item.id]"
+              >
                 <time [attr.datetime]="item.date">{{ item.date }}</time>
-                <span class="rating">{{ item.rating }}</span>
-                <span class="status" [attr.data-status]="item.status ?? 'NEW'">{{
-                  status(item)
-                }}</span>
+                <span class="text-muted">{{ item.rating }}</span>
+                <span
+                  class="min-w-[90px] text-right font-semibold data-[status=FAILED]:text-error data-[status=NEW]:text-muted data-[status=SOLVED]:text-accent data-[status=STARTED]:text-warning"
+                  [attr.data-status]="item.status ?? 'NEW'"
+                  >{{ status(item) }}</span
+                >
               </a>
             </li>
           }

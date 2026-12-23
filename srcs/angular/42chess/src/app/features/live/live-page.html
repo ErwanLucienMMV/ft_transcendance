@@ -20,7 +20,6 @@
     @if (games(); as list) {
       @if (list.length) {
         <app-segmented
-          class="filter"
           [label]="t('live.filter')"
           [options]="filters()"
           [value]="filter()"
@@ -40,21 +39,35 @@
           </button>
         </app-empty-state>
       } @else {
-        <ul class="games rows" [attr.aria-busy]="loading()">
+        <ul class="games rows aria-busy:opacity-70" [attr.aria-busy]="loading()">
           @for (game of shown(); track game.id) {
-            <li class="game">
-              <span class="players">
-                <span class="side"
-                  ><i class="white" aria-hidden="true"></i
-                  ><strong>{{ name(game.whitePlayer) }}</strong></span
+            <li
+              class="game grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 px-4.5 py-3.5 hover:bg-surface-raised max-sm:grid-cols-[minmax(0,1fr)_auto]"
+            >
+              <span class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                <span class="inline-flex min-w-0 items-center gap-2"
+                  ><i
+                    class="size-3 flex-none rounded-[3px] border border-border-strong bg-square-light"
+                    aria-hidden="true"
+                  ></i
+                  ><strong class="truncate font-semibold">{{
+                    name(game.whitePlayer)
+                  }}</strong></span
                 >
-                <span class="versus">{{ t('live.versus') }}</span>
-                <span class="side"
-                  ><i class="black" aria-hidden="true"></i
-                  ><strong>{{ name(game.blackPlayer) }}</strong></span
+                <span class="text-sm text-muted">{{ t('live.versus') }}</span>
+                <span class="inline-flex min-w-0 items-center gap-2"
+                  ><i
+                    class="size-3 flex-none rounded-[3px] border border-border-strong bg-piece-black"
+                    aria-hidden="true"
+                  ></i
+                  ><strong class="truncate font-semibold">{{
+                    name(game.blackPlayer)
+                  }}</strong></span
                 >
               </span>
-              <span class="meta">
+              <span
+                class="text-sm whitespace-nowrap text-muted tabular-nums max-sm:col-start-1 max-sm:whitespace-normal"
+              >
                 {{ timeControlLabel(game.timeControl) }} ·
                 {{ t('play.categories.' + category(game.timeControl)) }} ·
                 <span data-spectators>
@@ -62,10 +75,14 @@
                 </span>
               </span>
               @if (mine(game)) {
-                <a class="button small" [routerLink]="['/game', game.id]">{{ t('live.back') }}</a>
+                <a
+                  class="button small max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1"
+                  [routerLink]="['/game', game.id]"
+                  >{{ t('live.back') }}</a
+                >
               } @else {
                 <a
-                  class="button secondary small"
+                  class="button secondary small max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1"
                   [routerLink]="['/game', game.id]"
                   [queryParams]="{ watch: 1 }"
                   >{{ t('live.watch') }}</a

@@ -1,60 +1,95 @@
 <ng-container *transloco="let t">
-  <div class="landing page">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
+  <div class="page gap-14 pt-14 max-md:gap-9 max-md:pt-8">
+    <section
+      class="grid grid-cols-[minmax(0,1fr)_minmax(0,480px)] items-center gap-14 max-xl:grid-cols-[minmax(0,1fr)_minmax(0,400px)] max-xl:gap-9 max-md:grid-cols-1"
+      aria-labelledby="hero-title"
+    >
+      <div class="grid justify-items-start gap-5.5">
         <p class="eyebrow">{{ t('home.eyebrow') }}</p>
-        <h1 id="hero-title">
+        <h1
+          id="hero-title"
+          class="m-0 text-[clamp(42px,5.4vw,68px)] leading-[1.02] font-bold tracking-[-0.04em]"
+        >
           {{ t('home.titleStart') }}<br />{{ t('home.titleMiddle') }}
-          <span>{{ t('home.titleAccent') }}</span>
+          <span class="text-accent">{{ t('home.titleAccent') }}</span>
         </h1>
-        <p class="hero-description">
+        <p class="m-0 max-w-[46ch] text-lg leading-[1.6] text-muted">
           {{ t('home.description') }}
         </p>
-        <div class="hero-actions">
+        <div class="mt-1.5 flex flex-wrap gap-2.5 max-md:w-full">
           @if (session.user(); as user) {
-            <a class="button" routerLink="/play"
+            <a class="button min-h-12 px-5.5 text-base max-md:flex-1" routerLink="/play"
               >{{ t('home.play') }} <span aria-hidden="true">→</span></a
             >
-            <a class="button secondary" routerLink="/puzzle">{{ t('home.todayPuzzle') }}</a>
+            <a
+              class="button secondary min-h-12 px-5.5 text-base max-md:flex-1"
+              routerLink="/puzzle"
+              >{{ t('home.todayPuzzle') }}</a
+            >
           } @else {
-            <a class="button" routerLink="/register"
+            <a class="button min-h-12 px-5.5 text-base max-md:flex-1" routerLink="/register"
               >{{ t('home.createAccount') }} <span aria-hidden="true">→</span></a
             >
-            <a class="button secondary" routerLink="/login">{{ t('home.signIn') }}</a>
+            <a
+              class="button secondary min-h-12 px-5.5 text-base max-md:flex-1"
+              routerLink="/login"
+              >{{ t('home.signIn') }}</a
+            >
           }
         </div>
         @if (session.user(); as user) {
-          <p class="hero-welcome">
+          <p class="m-0 text-md text-faint">
             {{ t('home.signedInAs') }}
-            <a [routerLink]="['/players', user.id]">{{ user.username }}</a> ·
-            <span class="stat-value">{{ user.elo }}</span> {{ t('home.elo') }}
+            <a class="wrap-anywhere text-text" [routerLink]="['/players', user.id]">{{
+              user.username
+            }}</a>
+            · <span class="font-display tabular-nums">{{ user.elo }}</span> {{ t('home.elo') }}
           </p>
         } @else {
-          <p class="hero-welcome">{{ t('home.guest') }}</p>
+          <p class="m-0 text-md text-faint">{{ t('home.guest') }}</p>
         }
       </div>
-      <figure class="arena">
-        <app-chess-artwork />
-        <figcaption>
+      <figure
+        class="m-0 rounded-[22px] border border-border bg-surface bg-glow p-3.5 shadow-card max-md:rounded-lg max-md:p-2.5"
+      >
+        <app-chess-artwork class="overflow-hidden rounded-control" />
+        <figcaption class="flex justify-between gap-3 px-1 pt-3 text-sm text-faint">
           <span>{{ t('home.openingPosition') }}</span>
-          <span class="turn"><i aria-hidden="true"></i>{{ t('home.whiteToMove') }}</span>
+          <span class="inline-flex items-center gap-2 text-muted"
+            ><i
+              class="size-2.5 rounded-full bg-square-light ring-2 ring-accent-line"
+              aria-hidden="true"
+            ></i
+            >{{ t('home.whiteToMove') }}</span
+          >
         </figcaption>
       </figure>
     </section>
 
-    <section class="features" aria-labelledby="features-title">
+    <section aria-labelledby="features-title">
       <h2 id="features-title" class="sr-only">{{ t('home.featuresTitle') }}</h2>
-      <ul class="feature-grid">
+      <ul class="m-0 grid list-none grid-cols-4 gap-3.5 p-0 max-xl:grid-cols-2 max-xs:grid-cols-1">
         @for (feature of features; track feature.key) {
           <li>
-            <a class="feature" [routerLink]="feature.link">
-              <span class="feature-icon" aria-hidden="true"
-                ><svg viewBox="0 0 64 64">
+            <a
+              class="group relative grid h-full content-start gap-1.5 rounded-lg border border-border bg-surface p-5 text-md leading-normal text-muted no-underline hover:border-accent-line hover:bg-surface-raised hover:text-muted max-xs:grid-cols-[40px_minmax(0,1fr)] max-xs:gap-x-3.5 max-xs:p-4"
+              [routerLink]="feature.link"
+            >
+              <span
+                class="mb-2.5 grid size-10 place-items-center rounded-control bg-accent-soft max-xs:row-span-2 max-xs:m-0"
+                aria-hidden="true"
+                ><svg class="size-6.5 fill-accent" viewBox="0 0 64 64">
                   <use [attr.href]="'/chess-pieces.svg#' + feature.piece" /></svg
               ></span>
-              <strong>{{ t('home.features.' + feature.key + '.title') }}</strong>
+              <strong class="font-display text-lg font-semibold text-text">{{
+                t('home.features.' + feature.key + '.title')
+              }}</strong>
               <span>{{ t('home.features.' + feature.key + '.text') }}</span>
-              <span class="feature-go" aria-hidden="true">→</span>
+              <span
+                class="absolute top-5 right-5 text-[18px] text-faint group-hover:text-accent max-xs:hidden"
+                aria-hidden="true"
+                >→</span
+              >
             </a>
           </li>
         }

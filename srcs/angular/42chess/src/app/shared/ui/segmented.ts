@@ -15,11 +15,16 @@ export interface SegmentOption<T> {
   selector: 'app-segmented',
   imports: [Icon],
   template: `
-    <div class="segmented" role="radiogroup" [attr.aria-label]="label()">
+    <div
+      class="inline-flex flex-wrap gap-1 rounded border border-border bg-field p-1"
+      role="radiogroup"
+      [attr.aria-label]="label()"
+    >
       @for (option of options(); track option.value; let index = $index) {
         <button
           type="button"
           role="radio"
+          class="min-h-[34px] rounded-sm bg-transparent px-3 py-1.5 text-sm text-muted hover:bg-field-hover hover:text-text aria-checked:bg-accent aria-checked:text-accent-ink"
           [attr.aria-checked]="option.value === value()"
           [attr.tabindex]="option.value === value() ? 0 : -1"
           [attr.data-value]="option.value"
@@ -33,33 +38,6 @@ export interface SegmentOption<T> {
         </button>
       }
     </div>
-  `,
-  styles: `
-    .segmented {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 4px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--field);
-    }
-    button {
-      min-height: 34px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    button:hover {
-      background: var(--field-hover);
-      color: var(--text);
-    }
-    button[aria-checked='true'] {
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
   `,
 })
 export class Segmented<T> {

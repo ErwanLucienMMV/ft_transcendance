@@ -68,7 +68,6 @@ function byName(a: Friend, b: Friend): number {
     UserAvatar,
   ],
   templateUrl: './friends-page.html',
-  styleUrl: './friends-page.css',
 })
 export class FriendsPage {
   private readonly users = inject(UsersApi);

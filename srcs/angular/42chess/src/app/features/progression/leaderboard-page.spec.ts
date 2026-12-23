@@ -57,7 +57,9 @@ describe('Leaderboard page', () => {
         tr.querySelector('.elo')?.textContent,
         tr.querySelector('td.wide')?.textContent,
         tr.querySelector('td:last-child')?.textContent,
-      ].join(' | '),
+      ]
+        .map((cell) => cell?.trim())
+        .join(' | '),
     );
     expect(rows).toEqual([
       '1 | ann | 1600 | 6 · 1 · 3 | 4',
