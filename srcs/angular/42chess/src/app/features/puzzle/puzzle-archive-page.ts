@@ -14,7 +14,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'app-puzzle-archive-page',
   imports: [TranslocoDirective, Pager, EmptyState, Alert, RouterLink],
   templateUrl: './puzzle-archive-page.html',
-  styleUrl: './puzzle-archive-page.css',
 })
 export class PuzzleArchivePage {
   private readonly api = inject(PuzzlesApi);

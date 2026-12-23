@@ -23,7 +23,6 @@ export function pageOf(rank: number): number {
   selector: 'app-leaderboard-page',
   imports: [TranslocoDirective, Pager, EmptyState, Alert, RouterLink, UserAvatar],
   templateUrl: './leaderboard-page.html',
-  styleUrl: './leaderboard-page.css',
 })
 export class LeaderboardPage {
   private readonly api = inject(ProgressionApi);

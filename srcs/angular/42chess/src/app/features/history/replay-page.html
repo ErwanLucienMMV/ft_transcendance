@@ -2,7 +2,7 @@
   <section class="replay-page page board-layout" aria-labelledby="replay-title">
     <div class="board-column">
       @if (game(); as current) {
-        <div class="seat">
+        <div class="seat truncate pr-3.5">
           {{ name(orientation() === 'WHITE' ? current.blackPlayer : current.whitePlayer) }}
         </div>
         <app-chess-board
@@ -11,13 +11,17 @@
           [lastMove]="lastMove()"
           [result]="atEnd() ? current.result : null"
         />
-        <div class="seat">
+        <div class="seat truncate pr-3.5">
           {{ name(orientation() === 'WHITE' ? current.whitePlayer : current.blackPlayer) }}
         </div>
-        <div class="controls" role="group" [attr.aria-label]="t('history.replay.controls')">
+        <div
+          class="flex flex-wrap items-center gap-1.5 rounded border border-border bg-surface p-1.5"
+          role="group"
+          [attr.aria-label]="t('history.replay.controls')"
+        >
           <button
             type="button"
-            class="secondary small"
+            class="secondary small min-w-10 text-[16px]"
             [attr.aria-label]="t('history.replay.first')"
             [title]="t('history.replay.firstKey')"
             [disabled]="ply() === 0"
@@ -27,7 +31,7 @@
           </button>
           <button
             type="button"
-            class="secondary small"
+            class="secondary small min-w-10 text-[16px]"
             [attr.aria-label]="t('history.replay.previous')"
             [title]="t('history.replay.previousKey')"
             [disabled]="ply() === 0"
@@ -37,7 +41,7 @@
           </button>
           <button
             type="button"
-            class="secondary small"
+            class="secondary small min-w-10 text-[16px]"
             data-autoplay
             [attr.aria-label]="playing() ? t('history.replay.pause') : t('history.replay.play')"
             [attr.aria-pressed]="playing()"
@@ -48,7 +52,7 @@
           </button>
           <button
             type="button"
-            class="secondary small"
+            class="secondary small min-w-10 text-[16px]"
             [attr.aria-label]="t('history.replay.next')"
             [title]="t('history.replay.nextKey')"
             [disabled]="atEnd()"
@@ -58,7 +62,7 @@
           </button>
           <button
             type="button"
-            class="secondary small"
+            class="secondary small min-w-10 text-[16px]"
             [attr.aria-label]="t('history.replay.last')"
             [title]="t('history.replay.lastKey')"
             [disabled]="atEnd()"
@@ -66,14 +70,20 @@
           >
             <app-icon name="last" />
           </button>
-          <span class="position" aria-live="polite">{{
-            t('history.replay.position', { ply: ply(), total: moves().length })
-          }}</span>
-          <button type="button" class="ghost small flip" (click)="flipped.set(!flipped())">
+          <span
+            class="position min-w-[12ch] text-center text-md text-muted tabular-nums"
+            aria-live="polite"
+            >{{ t('history.replay.position', { ply: ply(), total: moves().length }) }}</span
+          >
+          <button
+            type="button"
+            class="ghost small ml-auto min-w-10 text-sm"
+            (click)="flipped.set(!flipped())"
+          >
             <app-icon name="flip" />{{ t('history.replay.flip') }}
           </button>
         </div>
-        <p class="keys muted">{{ t('history.replay.keys') }}</p>
+        <p class="m-0 text-sm text-muted">{{ t('history.replay.keys') }}</p>
       } @else if (loading()) {
         <app-empty-state [loading]="true"
           ><p>{{ t('history.replay.loading') }}</p></app-empty-state
@@ -81,7 +91,7 @@
       }
     </div>
 
-    <div class="replay-panel side-panel">
+    <div class="side-panel">
       <span class="eyebrow">{{ t('history.replay.eyebrow') }}</span>
       <h1 id="replay-title">{{ headline() }}</h1>
 
@@ -109,7 +119,7 @@
             (selected)="playing.set(false); goTo($event)"
           />
         </section>
-        <div class="actions panel-actions">
+        <div class="panel-actions">
           <a class="button secondary" routerLink="/history">{{ t('history.replay.back') }}</a>
           <a class="button secondary" routerLink="/board" [queryParams]="analysisLink()"
             ><app-icon name="board" />{{ t('history.replay.analyse') }}</a
