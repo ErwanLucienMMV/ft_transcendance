@@ -20,7 +20,7 @@ export const design = {
     players: 'Players',
   },
   coloursNote:
-    "Tokens on <code>:root</code> in <code>styles.css</code>; the light theme redefines them under <code>[data-theme='light']</code>. Components use tokens only.",
+    "Tokens on <code>:root</code> in <code>styles/base.css</code>, each with its Tailwind class (<code>--surface</code> is <code>bg-surface</code>); the light theme redefines them under <code>[data-theme='light']</code>. Components use tokens only.",
   groups: {
     Surfaces: 'Surfaces',
     Text: 'Text',
