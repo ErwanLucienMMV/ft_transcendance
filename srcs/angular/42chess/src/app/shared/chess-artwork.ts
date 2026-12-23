@@ -6,15 +6,28 @@ import { TranslocoPipe } from '@jsverse/transloco';
   selector: 'app-chess-artwork',
   imports: [TranslocoPipe],
   template: `
-    <div class="board" role="img" [attr.aria-label]="'chess.board.artwork' | transloco">
+    <div
+      class="grid aspect-square grid-cols-8 grid-rows-8 overflow-hidden rounded-[3px]"
+      role="img"
+      [attr.aria-label]="'chess.board.artwork' | transloco"
+    >
       @for (rank of position; track $index; let row = $index) {
         @for (piece of rank; track $index; let column = $index) {
-          <span class="square" [class.dark]="(row + column) % 2 === 1">
+          <span
+            class="grid min-h-0 min-w-0 place-items-center"
+            [class]="(row + column) % 2 ? 'bg-square-dark' : 'bg-square-light'"
+          >
             @if (piece !== '.') {
               <svg
                 viewBox="0 0 64 64"
                 aria-hidden="true"
-                [class.white-piece]="piece === piece.toUpperCase()"
+                stroke-linejoin="round"
+                class="block size-[89%] fill-current"
+                [class]="
+                  piece === piece.toUpperCase()
+                    ? 'stroke-piece-white-line stroke-[1.8] text-piece-white'
+                    : 'stroke-piece-black-line stroke-[1.1] text-piece-black'
+                "
               >
                 <use [attr.href]="'/chess-pieces.svg#' + names[piece.toLowerCase()]" />
               </svg>
@@ -24,44 +37,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
       }
     </div>
   `,
-  styles: `
-    :host {
-      display: block;
-    }
-    .board {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, minmax(0, 1fr));
-      aspect-ratio: 1;
-      overflow: hidden;
-      border-radius: 3px;
-    }
-    .square {
-      min-width: 0;
-      min-height: 0;
-      display: grid;
-      place-items: center;
-      background: #f4f1dc;
-    }
-    .dark {
-      background: #5f7a66;
-    }
-    svg {
-      display: block;
-      width: 89%;
-      height: 89%;
-      fill: currentColor;
-      color: #1c2922;
-      stroke: #e2e6d8;
-      stroke-width: 1.1;
-      stroke-linejoin: round;
-    }
-    .white-piece {
-      color: #fffde9;
-      stroke: #243329;
-      stroke-width: 1.8;
-    }
-  `,
+  host: { class: 'block' },
 })
 export class ChessArtwork {
   readonly position = [
