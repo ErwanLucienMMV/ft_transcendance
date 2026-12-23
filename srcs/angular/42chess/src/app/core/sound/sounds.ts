@@ -48,6 +48,9 @@ export class Sounds {
 
   play(name: SoundName): void {
     if (!this.browser || !this.preferences.soundEnabled()) return;
+    // An AudioContext opened before the first click or key press stays silent, and Chrome logs a
+    // warning for it. Browsers without this property keep the check on the context below.
+    if (globalThis.navigator.userActivation?.hasBeenActive === false) return;
     const context = this.audio();
     if (!context) return;
     if (context.state === 'suspended') void context.resume().catch(() => undefined);
