@@ -248,6 +248,8 @@ textarea:focus-visible {
   margin: 0 auto;
   padding: 40px var(--gutter) 72px;
   display: grid;
+  /* Never wider than the page: long names and long buttons wrap or get cut instead. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   align-content: start;
 }

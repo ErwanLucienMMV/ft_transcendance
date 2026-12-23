@@ -40,8 +40,10 @@
         @if (session.user(); as user) {
           <p class="m-0 text-md text-faint">
             {{ t('home.signedInAs') }}
-            <a class="text-text" [routerLink]="['/players', user.id]">{{ user.username }}</a> ·
-            <span class="font-display tabular-nums">{{ user.elo }}</span> {{ t('home.elo') }}
+            <a class="wrap-anywhere text-text" [routerLink]="['/players', user.id]">{{
+              user.username
+            }}</a>
+            · <span class="font-display tabular-nums">{{ user.elo }}</span> {{ t('home.elo') }}
           </p>
         } @else {
           <p class="m-0 text-md text-faint">{{ t('home.guest') }}</p>
