@@ -1,29 +1,54 @@
-.game-page {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 32px 16px;
-  display: grid;
-  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-.board-column {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-.seat {
+.who {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+}
+.seat-avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
 }
 .player {
+  display: grid;
   min-width: 0;
-  font-weight: 700;
+  font-weight: 600;
+}
+.player-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.elo-change {
+  margin-left: 6px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--error);
+}
+.elo-change[data-sign='+'] {
+  color: var(--success);
+}
+.rating-result {
+  margin: 0;
+}
+.confirm-move {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.confirm-move p {
+  margin: 0;
+}
+.pgn {
+  gap: 4px;
 }
 .connection {
   display: flex;
@@ -32,30 +57,19 @@
   gap: 12px;
   padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--field);
-}
-.game-panel {
-  display: grid;
-  gap: 16px;
+  font-size: 14px;
 }
 .game-panel .eyebrow {
   justify-self: start;
 }
-.game-panel h2,
+.game-panel h1,
 .watchers {
   margin: 0;
 }
 .watchers {
   color: var(--muted);
-}
-.game-error {
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--error-border);
-  border-radius: 8px;
-  color: var(--error);
-  background: var(--error-bg);
 }
 .actions {
   display: flex;
@@ -101,31 +115,25 @@
 .bot-failed {
   display: grid;
   gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--field);
+}
+.draw-offer {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+.bot-failed {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
 }
 .invite p,
 .draw-offer p,
 .bot-failed p {
   margin: 0;
 }
-.move-list h3 {
-  margin-bottom: 8px;
-  font-size: 13px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.move-list ol {
-  margin: 0;
-  padding-left: 3ch;
-  max-height: 320px;
-  overflow-y: auto;
-  font-variant-numeric: tabular-nums;
-}
 .move-list li span {
-  display: inline-block;
-  min-width: 8ch;
+  padding: 3px 8px;
 }
 .move-list p,
 .loading {
@@ -143,4 +151,30 @@
   .game-page {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.game-kind {
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.notice,
+.away {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--field);
+  font-size: 14px;
+}
+.away {
+  display: grid;
+  gap: 10px;
+  border-color: var(--accent);
+}
+.away p {
+  margin: 0;
+}
+.rules-link {
+  margin: 0;
+  font-size: 13px;
 }

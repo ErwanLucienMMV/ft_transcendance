@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { filter, map, Observable } from 'rxjs';
 import { ApiClient } from '../../core/api/api-client';
 import { RealtimeService } from '../../core/realtime/realtime.service';
+import { isUuid } from '../../core/api/ids';
 
 /** Public message shape of GET /v1/conversations/:userId/messages and PRIVATE_MESSAGE. */
 export interface PrivateMessage {
@@ -10,13 +11,27 @@ export interface PrivateMessage {
   receiverId: string;
   content: string;
   createdAt: string;
+  /** When the receiver opened the conversation after it arrived; null until then. */
+  readAt?: string | null;
 }
 export interface Conversation {
-  user: { id: string; username: string };
+  user: { id: string; username: string; avatarUrl?: string | null };
   lastMessage: PrivateMessage;
-  /** Incoming messages without a read time. Nothing marks them read yet. */
+  /** Incoming messages without a read time. */
   unreadCount: number;
 }
+/** MESSAGES_READ: `readerId` read these messages from `senderId`. */
+export interface ReadReceipt {
+  readerId: string;
+  senderId: string;
+  readAt: string;
+  messageIds: string[];
+}
+
+/** How often this page tells the other player "typing…", as the server allows. */
+export const TYPING_INTERVAL_MS = 2000;
+/** How long a "typing…" hint stays without a new one. */
+export const TYPING_SHOWN_MS = 4000;
 export interface MessagePage {
   messages: PrivateMessage[];
   total: number;
@@ -44,7 +59,7 @@ export function challengeMessage(origin: string, gameId: string): string {
 export function challengedGame(content: string, origin: string): string | null {
   if (!content.startsWith(`${CHALLENGE_TEXT}${origin}/game/`)) return null;
   const id = content.slice(CHALLENGE_TEXT.length + origin.length + '/game/'.length);
-  return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id) ? id : null;
+  return isUuid(id) ? id : null;
 }
 
 function isMessage(data: Record<string, unknown>): boolean {
@@ -58,6 +73,28 @@ export function privateMessages(realtime: RealtimeService): Observable<PrivateMe
   return realtime.events.pipe(
     filter(({ event, data }) => event === 'PRIVATE_MESSAGE' && isMessage(data)),
     map(({ data }) => data as unknown as PrivateMessage),
+  );
+}
+
+/** Read receipts for either side: messages this account read elsewhere, or that were read. */
+export function readReceipts(realtime: RealtimeService): Observable<ReadReceipt> {
+  return realtime.events.pipe(
+    filter(
+      ({ event, data }) =>
+        event === 'MESSAGES_READ' &&
+        ['readerId', 'senderId', 'readAt'].every((key) => typeof data[key] === 'string') &&
+        Array.isArray(data['messageIds']) &&
+        (data['messageIds'] as unknown[]).every((id) => typeof id === 'string'),
+    ),
+    map(({ data }) => data as unknown as ReadReceipt),
+  );
+}
+
+/** The id of each player who is typing a message to this account. */
+export function typingHints(realtime: RealtimeService): Observable<string> {
+  return realtime.events.pipe(
+    filter(({ event, data }) => event === 'TYPING' && typeof data['userId'] === 'string'),
+    map(({ data }) => data['userId'] as string),
   );
 }
 
@@ -82,5 +119,15 @@ export class MessagesApi {
   /** False when the socket is not connected; the saved message comes back as PRIVATE_MESSAGE. */
   send(receiverId: string, content: string): boolean {
     return this.realtime.send('SEND_PRIVATE_MESSAGE', { receiverId, content });
+  }
+
+  /** Everything this player sent is read; both sides get MESSAGES_READ. */
+  markRead(userId: string): Observable<void> {
+    return this.api.post(`conversations/${encodeURIComponent(userId)}/read`, {});
+  }
+
+  /** A best-effort hint; the server drops it when too frequent or unwelcome. */
+  typing(receiverId: string): void {
+    this.realtime.send('TYPING', { receiverId });
   }
 }

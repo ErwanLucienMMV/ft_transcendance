@@ -41,17 +41,13 @@ describe('SCRUM-96 profile patch (real JWT and database)', () => {
     const beforeOther = await source
       .getRepository(User)
       .findOneByOrFail({ id: other.id });
-    const avatarUrl = 'https://example.com/avatar.png';
-    const response = await patch({ avatarUrl }).expect(200);
-    expect(response.body).toMatchObject({
-      id: owner.id,
-      username: owner.username,
-      avatarUrl,
-    });
+    const username = `renamed_${randomUUID().slice(0, 8)}`;
+    const response = await patch({ username }).expect(200);
+    expect(response.body).toMatchObject({ id: owner.id, username });
     expect(
       (await source.getRepository(User).findOneByOrFail({ id: owner.id }))
-        .avatarUrl,
-    ).toBe(avatarUrl);
+        .username,
+    ).toBe(username);
     expect(
       await source.getRepository(User).findOneByOrFail({ id: other.id }),
     ).toEqual(beforeOther);
@@ -77,16 +73,39 @@ describe('SCRUM-96 profile patch (real JWT and database)', () => {
     const before = await source
       .getRepository(User)
       .findOneByOrFail({ id: owner.id });
-    const response = await patch({ avatarUrl: null, ...input }).expect(400);
+    const response = await patch({ username: owner.username, ...input }).expect(
+      400,
+    );
     expect(response.body.code).toBe('VALIDATION_ERROR');
     expect(
       await source.getRepository(User).findOneByOrFail({ id: owner.id }),
     ).toEqual(before);
   });
+  it.each([
+    { preferences: { theme: 'dark', elo: 9999 } },
+    { preferences: { language: 'fr' }, elo: null },
+    { preferences: { soundEnabled: false }, elo: { set: 9999 } },
+  ])(
+    'refuses rating injection mixed with valid profile changes: %j',
+    async (input) => {
+      const users = source.getRepository(User);
+      const beforeOwner = await users.findOneByOrFail({ id: owner.id });
+      const beforeOther = await users.findOneByOrFail({ id: other.id });
+      const response = await patch(input).expect(400);
+      expect(response.body.code).toBe('VALIDATION_ERROR');
+      expect(await users.findOneByOrFail({ id: owner.id })).toEqual(
+        beforeOwner,
+      );
+      expect(await users.findOneByOrFail({ id: other.id })).toEqual(
+        beforeOther,
+      );
+    },
+  );
+
   it('requires authentication before any mutation', async () => {
     await request(app.getHttpServer())
       .patch('/v1/users/me')
-      .send({ avatarUrl: null })
+      .send({ username: 'nobody_here' })
       .expect(401);
   });
 });

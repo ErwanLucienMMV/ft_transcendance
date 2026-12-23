@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -20,6 +19,9 @@ import { ApiClient } from '../../core/api/api-client';
 import { AuthSession } from '../../core/auth/auth-session';
 import { RealtimeService } from '../../core/realtime/realtime.service';
 import { MESSAGE_MAX_LENGTH, messageLength } from '../chat/messages-api';
+import { tr, trCount } from '../../core/i18n/i18n';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { LocalDatePipe } from '../../shared/ui/local-date';
 
 /** Spec §21: the body of GAME_MESSAGE and of the history. */
 export interface GameMessage {
@@ -40,6 +42,16 @@ export interface GameMessagePage {
 export const GAME_CHAT_HISTORY = 100;
 /** How long a sent message may wait for its GAME_MESSAGE before the chat says so. */
 export const GAME_CHAT_CONFIRM_MS = 10_000;
+/** Remembered in this browser: a player who hid spectators keeps them hidden. */
+export const HIDE_SPECTATORS_KEY = '42chess.chat.hideSpectators';
+
+function remembered(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(HIDE_SPECTATORS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 const FOLLOW_MARGIN_PX = 48;
 
 function chronological(a: GameMessage, b: GameMessage): number {
@@ -81,7 +93,7 @@ export class GameChatApi {
  */
 @Component({
   selector: 'app-game-chat',
-  imports: [DatePipe],
+  imports: [LocalDatePipe, TranslocoDirective],
   templateUrl: './game-chat.html',
   styleUrl: './game-chat.css',
 })
@@ -93,6 +105,17 @@ export class GameChat {
   readonly gameId = input.required<string>();
   /** False once the game is over: the history stays, and nothing can be sent. */
   readonly open = input(true);
+  /** The seated players' ids; every other author is a spectator. */
+  readonly players = input<readonly string[]>([]);
+  /** Players can hide what spectators write, to play without comments. */
+  readonly hideSpectators = signal(remembered());
+  private readonly seated = computed(() => new Set(this.players().filter(Boolean)));
+  readonly visible = computed(() =>
+    this.hideSpectators() && this.seated().size
+      ? this.messages().filter((message) => this.seated().has(message.sender.id))
+      : this.messages(),
+  );
+  readonly hidden = computed(() => this.messages().length - this.visible().length);
   readonly maxLength = MESSAGE_MAX_LENGTH;
 
   readonly messages = signal<GameMessage[]>([]);
@@ -107,6 +130,11 @@ export class GameChat {
   readonly blank = computed(() => this.draft().trim() === '');
   readonly truncated = computed(() => this.total() > this.messages().length);
   private readonly me = computed(() => this.session.user()?.id ?? null);
+  /** The toggle is offered to the players, who are the ones it helps. */
+  readonly seatedViewer = computed(() => {
+    const me = this.me();
+    return Boolean(me) && this.seated().has(me!);
+  });
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
   private request = 0;
   private confirmTimer?: ReturnType<typeof setTimeout>;
@@ -146,12 +174,31 @@ export class GameChat {
       )
       .subscribe(() => {
         this.settle();
-        this.sendError.set('Your message was not sent. Try again.');
+        this.sendError.set(tr('game.chat.notSent'));
       });
+  }
+
+  hiddenText(count: number): string {
+    return trCount('game.chat.hidden', count);
   }
 
   mine(message: GameMessage): boolean {
     return message.sender.id === this.me();
+  }
+
+  /** Known only once the seats are: until then nobody is marked. */
+  spectator(message: GameMessage): boolean {
+    return this.seated().size > 0 && !this.seated().has(message.sender.id);
+  }
+
+  toggleSpectators(event: Event): void {
+    const hide = (event.target as HTMLInputElement).checked;
+    this.hideSpectators.set(hide);
+    try {
+      globalThis.localStorage?.setItem(HIDE_SPECTATORS_KEY, hide ? '1' : '0');
+    } catch {
+      // Private browsing: the choice lasts for this page only.
+    }
   }
 
   input(event: Event): void {
@@ -170,14 +217,14 @@ export class GameChat {
     if (!this.open() || this.pending() !== null || this.blank() || this.tooLong()) return;
     this.sendError.set(null);
     if (!this.realtime.send('SEND_GAME_MESSAGE', { gameId: this.gameId(), content })) {
-      this.sendError.set('You are offline. Your message was not sent; try again in a moment.');
+      this.sendError.set(tr('game.chat.offline'));
       return;
     }
     this.pending.set(content);
     clearTimeout(this.confirmTimer);
     this.confirmTimer = setTimeout(() => {
       this.settle();
-      this.sendError.set('Your message could not be confirmed. Check the chat above.');
+      this.sendError.set(tr('game.chat.unconfirmed'));
       this.load(this.gameId());
     }, GAME_CHAT_CONFIRM_MS);
   }

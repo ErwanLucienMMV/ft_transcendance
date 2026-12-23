@@ -8,8 +8,10 @@ import {
   PLATFORM_ID,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
-import { ApiError } from '../../core/api/api-error';
+import { Router, RouterLink } from '@angular/router';
+import { AuthSession } from '../../core/auth/auth-session';
+import { Challenges } from '../social/challenge';
+import { Friend, UsersApi } from '../social/users-api';
 import type { PlayerColor } from '../../core/realtime/game-realtime';
 import {
   BOT_LEVELS,
@@ -18,37 +20,60 @@ import {
   TIME_CONTROLS,
   TimeControlChoice,
   timeControlLabel,
+  WaitingGame,
 } from './games-api';
+import { ChoiceCard } from './choice-card';
 import { formatClock } from './game-clock';
 import { MatchmakingSearch } from './matchmaking';
+import { tr, TranslationKey } from '../../core/i18n/i18n';
+import { errorText } from '../../core/api/error-text';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 export type ColorChoice = PlayerColor | 'RANDOM';
 
+/** After this long without an opponent, the page suggests a game against the bot. */
+export const BOT_SUGGESTION_MS = 60_000;
+
 /**
  * Starts a game. Matchmaking finds a rated opponent with the same time control; against a
- * friend the creator gets a link and the first person to open it plays; against the bot the
- * game is active at once.
+ * friend the creator either gets a link (the first person to open it plays) or reserves the
+ * seat for one friend, who is told at once; against the bot the game is active at once.
  */
 @Component({
   selector: 'app-play-page',
+  imports: [ChoiceCard, TranslocoDirective, RouterLink],
   templateUrl: './play-page.html',
-  styleUrl: './play-page.css',
   providers: [MatchmakingSearch],
 })
 export class PlayPage {
   private readonly games = inject(GamesApi);
   private readonly router = inject(Router);
+  private readonly users = inject(UsersApi);
+  private readonly challenges = inject(Challenges);
+  private readonly session = inject(AuthSession);
+  /** Friends who can be challenged directly; empty until loaded. */
+  readonly friends = signal<Friend[]>([]);
+  /** The friend the seat is reserved for, or null for an open link. */
+  readonly friendId = signal<string | null>(null);
+  readonly friendName = computed(
+    () => this.friends().find((friend) => friend.id === this.friendId())?.username ?? '',
+  );
   readonly controls = TIME_CONTROLS;
   readonly selected = signal<TimeControlChoice>(TIME_CONTROLS[2]);
   readonly creating = signal(false);
   readonly error = signal<string | null>(null);
+  /** Games against a friend change Elo only when both chose a rated game. */
+  readonly rated = signal(false);
+  readonly invitations = signal<WaitingGame[]>([]);
+  readonly cancelling = signal<string | null>(null);
+  readonly label = timeControlLabel;
   readonly levels = BOT_LEVELS;
   readonly level = signal<BotChoice>(BOT_LEVELS[0]);
   readonly color = signal<ColorChoice>('WHITE');
-  readonly colors: readonly { value: ColorChoice; label: string }[] = [
-    { value: 'WHITE', label: 'White' },
-    { value: 'RANDOM', label: 'Random' },
-    { value: 'BLACK', label: 'Black' },
+  readonly colors: readonly { value: ColorChoice; label: TranslationKey }[] = [
+    { value: 'WHITE', label: 'common.white' },
+    { value: 'RANDOM', label: 'common.random' },
+    { value: 'BLACK', label: 'common.black' },
   ];
   readonly botCreating = signal(false);
   readonly botError = signal<string | null>(null);
@@ -64,9 +89,24 @@ export class PlayPage {
     const since = this.search.joinedAt();
     return formatClock(since === null ? 0 : this.now() - since, false);
   });
+  /** A long search: the opponent pool for this time control may be empty right now. */
+  readonly suggestBot = computed(() => {
+    const since = this.search.joinedAt();
+    return (
+      this.search.state() === 'waiting' && since !== null && this.now() - since >= BOT_SUGGESTION_MS
+    );
+  });
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   constructor() {
-    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    if (!this.browser) return;
+    this.loadInvitations();
+    if (this.session.authenticated())
+      this.users.friends().subscribe({
+        next: ({ friends }) =>
+          this.friends.set([...friends].sort((a, b) => a.username.localeCompare(b.username))),
+        error: () => this.friends.set([]),
+      });
     let timer: ReturnType<typeof setInterval> | undefined;
     effect(() => {
       clearInterval(timer);
@@ -88,14 +128,54 @@ export class PlayPage {
     const { initialTime, increment } = this.selected();
     this.creating.set(true);
     this.error.set(null);
-    this.games.create({ initialTime, increment }).subscribe({
+    const friend = this.friendId();
+    if (friend) {
+      // The friend gets a notification and a message with the link; the page opens the game.
+      this.challenges
+        .send(friend, { timeControl: { initialTime, increment }, rated: this.rated() })
+        .subscribe({
+          next: () => this.creating.set(false),
+          error: (error: unknown) => {
+            this.creating.set(false);
+            this.error.set(errorText(error, tr('play.errors.challenge')));
+          },
+        });
+      return;
+    }
+    this.games.create({ initialTime, increment }, undefined, this.rated()).subscribe({
       next: ({ gameId }) => void this.router.navigate(['/game', gameId]),
       error: (error: unknown) => {
         this.creating.set(false);
-        this.error.set(
-          error instanceof ApiError ? error.message : 'The game could not be created.',
-        );
+        this.error.set(errorText(error, tr('play.errors.create')));
       },
+    });
+  }
+
+  /** Stops searching and plays the bot with the same time control. */
+  playBotInstead(): void {
+    this.search.cancel();
+    this.createBot();
+  }
+
+  cancelInvitation(id: string): void {
+    if (this.cancelling()) return;
+    this.cancelling.set(id);
+    this.games.cancel(id).subscribe({
+      next: () => {
+        this.cancelling.set(null);
+        this.invitations.update((games) => games.filter((game) => game.id !== id));
+      },
+      error: () => {
+        this.cancelling.set(null);
+        this.loadInvitations();
+      },
+    });
+  }
+
+  private loadInvitations(): void {
+    this.games.waiting().subscribe({
+      next: ({ games }) => this.invitations.set(games),
+      error: () => this.invitations.set([]),
     });
   }
 
@@ -116,9 +196,7 @@ export class PlayPage {
         next: ({ gameId }) => void this.router.navigate(['/game', gameId]),
         error: (error: unknown) => {
           this.botCreating.set(false);
-          this.botError.set(
-            error instanceof ApiError ? error.message : 'The bot game could not be created.',
-          );
+          this.botError.set(errorText(error, tr('play.errors.bot')));
         },
       });
   }

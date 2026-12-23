@@ -13,7 +13,13 @@ test('registers, refuses unverified login, verifies email and signs in against t
   await page.getByLabel('Email address', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Confirm password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Create an account', exact: true }).click();
+  const create = page.getByRole('button', { name: 'Create an account', exact: true });
+  await create.click();
+  await expect(page.getByText('Accept the terms to create your account.')).toBeVisible();
+  await page
+    .getByRole('checkbox', { name: 'I accept the Terms of Service and the Privacy Policy' })
+    .check();
+  await create.click();
   await expect(page.getByRole('status')).toContainText('Account created.');
   await page.getByRole('main').getByRole('link', { name: 'Sign in', exact: true }).click();
   await page.getByLabel('Username or email address').fill(email);
@@ -36,9 +42,14 @@ test('registers, refuses unverified login, verifies email and signs in against t
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/session$/);
   await expect(page.getByRole('status')).toHaveText(`Welcome, ${username}.`);
-  expect(
-    await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length })),
-  ).toEqual({ local: 0, session: 0 });
+  // The browser keeps display preferences (theme, sound) and never a token.
+  const stored = await page.evaluate(() => ({
+    local: Object.keys(localStorage).filter((key) => key !== '42chess.preferences'),
+    session: sessionStorage.length,
+    values: Object.values(localStorage).join(' '),
+  }));
+  expect(stored).toMatchObject({ local: [], session: 0 });
+  expect(stored.values).not.toMatch(/eyJ|token/i);
   // The access token stays in memory; the httpOnly refresh cookie restores it on reload.
   await page.reload();
   await expect(page).toHaveURL(/\/session$/);
@@ -69,7 +80,9 @@ test('registers, refuses unverified login, verifies email and signs in against t
   const authenticated = await page.evaluate(
     (token: string) =>
       new Promise<string>((resolve, reject) => {
-        const socket = new WebSocket(`ws://${location.host}/ws`);
+        const socket = new WebSocket(
+          `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
+        );
         const testWindow = window as Window & { testSocketClosed?: Promise<number> };
         testWindow.testSocketClosed = new Promise<number>(
           (closed) => (socket.onclose = (event) => closed(event.code)),

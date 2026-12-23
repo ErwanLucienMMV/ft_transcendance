@@ -3,14 +3,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { RegisterCredentials } from './auth-form.models';
+import { ApiError } from '../../core/api/api-error';
 import { authFeedback } from './auth-feedback';
 import { RouterLink } from '@angular/router';
 import { RegisterForm } from './register-form';
 import { AuthFrame } from '../../shared/auth-frame';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { tr } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-register-page',
-  imports: [RegisterForm, RouterLink, AuthFrame],
+  imports: [TranslocoDirective, RegisterForm, RouterLink, AuthFrame],
   templateUrl: './register-page.html',
 })
 export class RegisterPage {
@@ -31,7 +34,12 @@ export class RegisterPage {
       )
       .subscribe({
         next: () => this.registered.set(true),
-        error: (error) => this.error.set(authFeedback(error)),
+        error: (error: unknown) =>
+          this.error.set(
+            error instanceof ApiError && error.code === 'EMAIL_SERVICE_UNAVAILABLE'
+              ? tr('auth.register.emailFailed')
+              : authFeedback(error),
+          ),
       });
   }
 }

@@ -1,38 +1,53 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { OAuthProvider, OAuthService } from '../../core/auth/oauth.service';
+import { OAUTH_LABELS, OAuthProvider, OAuthService } from '../../core/auth/oauth.service';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { tr } from '../../core/i18n/i18n';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-oauth-sign-in',
+  imports: [TranslocoDirective, RouterLink],
   template: `
-    @if (oauth.providers().length) {
-      <div class="oauth-options" aria-label="Other sign-in methods">
-        @for (provider of oauth.providers(); track provider) {
-          <button class="button secondary" type="button" (click)="start(provider)">
-            Continue with {{ provider === 'google' ? 'Google' : 'GitHub' }}
-          </button>
-        }
-      </div>
-    }
-    @if (error()) {
-      <p role="alert">{{ error() }}</p>
-    }
+    <ng-container *transloco="let t">
+      @if (oauth.providers().length) {
+        <div class="oauth-options" [attr.aria-label]="t('auth.oauth.others')">
+          @for (provider of oauth.providers(); track provider) {
+            <button class="button secondary" type="button" (click)="start(provider)">
+              {{ t('auth.oauth.continueWith', { provider: labels[provider] }) }}
+            </button>
+          }
+        </div>
+        <p class="oauth-terms">
+          {{ t('auth.oauth.acceptStart') }}
+          <a routerLink="/terms">{{ t('app.terms') }}</a>
+          {{ t('auth.oauth.acceptAnd') }}
+          <a routerLink="/privacy">{{ t('app.privacy') }}</a>
+        </p>
+      }
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+    </ng-container>
   `,
-  styles: ['.oauth-options { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px; }'],
+  styles: [
+    '.oauth-options { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px 8px; }',
+    '.oauth-terms { margin: 0 0 20px; color: var(--muted); font-size: 13px; }',
+  ],
 })
 export class OAuthSignIn implements OnInit {
   readonly oauth = inject(OAuthService);
   readonly error = signal('');
+  readonly labels = OAUTH_LABELS;
   private readonly destroyRef = inject(DestroyRef);
   ngOnInit() {
     this.oauth.loadProviders().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
   start(provider: OAuthProvider) {
     try {
-      if (!this.oauth.start(provider))
-        this.error.set('This sign-in method is currently unavailable.');
+      if (!this.oauth.start(provider)) this.error.set(tr('auth.oauth.unavailable'));
     } catch {
-      this.error.set('The sign-in page could not be opened. Please try again.');
+      this.error.set(tr('auth.oauth.openFailed'));
     }
   }
 }

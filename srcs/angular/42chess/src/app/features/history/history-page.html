@@ -1,54 +1,60 @@
-<section class="history-page" aria-labelledby="history-title">
-  <span class="eyebrow">Your games</span>
-  <h2 id="history-title">Game history</h2>
+<ng-container *transloco="let t">
+  <section class="history-page page narrow" aria-labelledby="history-title">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">{{ t('history.eyebrow') }}</span>
+        <h1 id="history-title">{{ t('history.title') }}</h1>
+        <p>{{ t('history.intro') }}</p>
+      </div>
+    </header>
 
-  @if (failed()) {
-    <div class="history-error" role="alert">
-      <p>Your games could not be loaded.</p>
-      <button type="button" class="button secondary" (click)="retry()">Try again</button>
-    </div>
-  } @else if (result(); as list) {
-    @if (list.total === 0) {
-      <p class="muted">No finished games yet. Your games appear here once they end.</p>
-      <a class="button" routerLink="/play">Play a game</a>
-    } @else {
-      <ol class="games" [attr.aria-busy]="loading()">
-        @for (item of list.items; track item.id) {
-          <li>
-            <a class="game" [routerLink]="['/replay', item.id]">
-              <span class="outcome" [attr.data-outcome]="item.outcome">{{ outcome(item) }}</span>
-              <span class="who">
-                <strong>vs {{ opponent(item) }}</strong>
-                <small>{{ details(item) }}</small>
-              </span>
-              <time [attr.datetime]="item.endedAt">{{ item.endedAt | date: 'medium' }}</time>
-            </a>
-          </li>
-        }
-      </ol>
-      @if (pages() > 1) {
-        <nav class="pager" aria-label="Pages">
-          <button
-            type="button"
-            class="button secondary"
-            [disabled]="page() <= 1"
-            (click)="go(page() - 1)"
-          >
-            Previous
-          </button>
-          <span aria-current="page">Page {{ page() }} of {{ pages() }}</span>
-          <button
-            type="button"
-            class="button secondary"
-            [disabled]="page() >= pages()"
-            (click)="go(page() + 1)"
-          >
-            Next
-          </button>
-        </nav>
+    @if (failed()) {
+      <app-alert>
+        <p>{{ t('history.failed') }}</p>
+        <button type="button" class="button secondary" (click)="retry()">
+          {{ t('common.tryAgain') }}
+        </button>
+      </app-alert>
+    } @else if (result(); as list) {
+      @if (list.total === 0) {
+        <app-empty-state piece="pawn" [heading]="t('history.none')">
+          <p>{{ t('history.noneHelp') }}</p>
+          <a class="button" routerLink="/play">{{ t('history.play') }}</a>
+        </app-empty-state>
+      } @else {
+        <ol class="games rows aria-busy:opacity-60" [attr.aria-busy]="loading()">
+          @for (item of list.items; track item.id) {
+            <li>
+              <a
+                class="game grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-4 px-4.5 py-3.5 text-inherit no-underline hover:bg-surface-raised focus-visible:bg-surface-raised max-sm:grid-cols-[64px_minmax(0,1fr)]"
+                [routerLink]="['/replay', item.id]"
+              >
+                <span
+                  class="outcome justify-self-start rounded-full bg-field px-2.5 py-[3px] font-display text-sm font-semibold text-muted data-[outcome=LOSS]:bg-error-bg data-[outcome=LOSS]:text-error data-[outcome=WIN]:bg-accent-soft data-[outcome=WIN]:text-accent"
+                  [attr.data-outcome]="item.outcome"
+                  >{{ outcome(item) }}</span
+                >
+                <span class="grid min-w-0 gap-0.5">
+                  <strong class="truncate font-semibold">{{
+                    t('history.versus', { name: opponent(item) })
+                  }}</strong>
+                  <small class="truncate text-sm text-muted">{{ details(item) }}</small>
+                </span>
+                <time
+                  class="text-sm text-muted max-sm:col-start-2"
+                  [attr.datetime]="item.endedAt"
+                  >{{ item.endedAt | localDate: 'medium' }}</time
+                >
+              </a>
+            </li>
+          }
+        </ol>
+        <app-pager [page]="page()" [pages]="pages()" (pageChange)="go($event)" />
       }
+    } @else if (loading()) {
+      <app-empty-state [loading]="true"
+        ><p>{{ t('history.loading') }}</p></app-empty-state
+      >
     }
-  } @else if (loading()) {
-    <p class="muted" role="status">Loading your games…</p>
-  }
-</section>
+  </section>
+</ng-container>

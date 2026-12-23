@@ -1,0 +1,96 @@
+<ng-container *transloco="let t">
+  <section class="page narrow" aria-labelledby="status-title">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">{{ t('status.eyebrow') }}</span>
+        <h1 id="status-title">{{ t('status.title') }}</h1>
+        <p>{{ t('status.intro', { seconds: refreshSeconds }) }}</p>
+      </div>
+    </header>
+
+    <div class="grid" aria-live="polite">
+      @if (overall(); as o) {
+        <div
+          class="card overall group flex items-center gap-3.5 [&.degraded]:border-warning [&.down]:border-error-border [&.down]:bg-error-bg [&.ok]:border-success-border [&.ok]:bg-success-bg"
+          [class]="o.tone"
+        >
+          <span
+            class="size-4 flex-none rounded-full bg-faint group-[.degraded]:bg-warning group-[.down]:bg-error group-[.ok]:bg-accent"
+            aria-hidden="true"
+          ></span>
+          <div>
+            <h2 class="m-0">{{ o.title }}</h2>
+            <p class="m-0 text-muted">{{ o.text }}</p>
+          </div>
+        </div>
+      } @else {
+        <p class="empty">{{ t('status.checking') }}</p>
+      }
+    </div>
+
+    @if (rows().length) {
+      <section class="card grid gap-3" aria-labelledby="services-title">
+        <h2 class="m-0" id="services-title">{{ t('status.services') }}</h2>
+        <ul class="services m-0 list-none p-0">
+          @for (row of rows(); track row.name) {
+            <li
+              class="group flex items-center justify-between gap-4 border-b border-border py-2.5 last:border-b-0"
+              [attr.data-state]="row.up === null ? 'unknown' : row.up ? 'ok' : 'down'"
+            >
+              <div class="grid gap-0.5">
+                <strong>{{ row.name }}</strong>
+                <small class="text-muted">{{ row.role }}</small>
+              </div>
+              <span
+                class="state inline-flex items-center gap-2 whitespace-nowrap tabular-nums group-data-[state=down]:text-error"
+              >
+                <span
+                  class="dot size-3 flex-none rounded-full bg-faint group-data-[state=down]:bg-error group-data-[state=ok]:bg-accent"
+                  aria-hidden="true"
+                ></span>
+                <span>{{
+                  row.up === null
+                    ? t('status.unknown')
+                    : row.up
+                      ? t('status.operational')
+                      : t('status.down')
+                }}</span>
+                @if (row.up && row.latencyMs !== null) {
+                  <small class="text-muted">{{ row.latencyMs }} ms</small>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (backup(); as b) {
+      <section
+        class="card backup grid gap-3 [&.degraded]:border-warning"
+        [class]="b.tone"
+        aria-labelledby="backup-title"
+      >
+        <h2 class="m-0" id="backup-title">{{ t('status.backups') }}</h2>
+        <p class="m-0">
+          <span>{{ b.text }}</span>
+          @if (b.at) {
+            <small class="ml-1.5 text-muted"
+              >({{ b.at | localDate: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC)</small
+            >
+          }
+        </p>
+        <p class="m-0 text-muted">{{ t('status.backupNote') }}</p>
+      </section>
+    }
+
+    <footer class="checked flex flex-wrap items-center justify-end gap-3 text-md text-muted">
+      @if (report(); as r) {
+        <span>{{ t('status.checkedAt', { time: r.checkedAt | localDate: 'HH:mm:ss' }) }}</span>
+      }
+      <button type="button" class="button ghost" (click)="refresh()" [disabled]="loading()">
+        {{ loading() ? t('status.checkingShort') : t('status.again') }}
+      </button>
+    </footer>
+  </section>
+</ng-container>

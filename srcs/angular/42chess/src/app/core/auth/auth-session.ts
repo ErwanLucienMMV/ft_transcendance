@@ -1,9 +1,12 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { tr } from '../i18n/i18n';
 
 export interface AuthUser {
   id: string;
   username: string;
   elo: number;
+  /** `avatars/<file>` for an upload, an https picture from a sign-in provider, or null. */
+  avatarUrl?: string | null;
 }
 export interface AuthTokenResponse {
   accessToken: string;
@@ -43,7 +46,7 @@ export class AuthSession {
     this.current.set(response);
     this.expiration.set(expiresAt);
     this.timer = setTimeout(
-      () => this.clear('Your session expired. Please sign in again.'),
+      () => this.clear(tr('auth.sessionExpired')),
       Math.min(expiresAt - Date.now(), 2_147_483_647),
     );
   }
@@ -60,7 +63,15 @@ export class AuthSession {
     const current = this.current();
     if (!current || current.accessToken !== expectedToken || user.id !== current.user.id)
       return false;
-    this.current.set({ ...current, user: { id: user.id, username: user.username, elo: user.elo } });
+    this.current.set({
+      ...current,
+      user: {
+        id: user.id,
+        username: user.username,
+        elo: user.elo,
+        avatarUrl: user.avatarUrl ?? null,
+      },
+    });
     return true;
   }
 

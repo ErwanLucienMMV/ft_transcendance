@@ -1,7 +1,10 @@
 # Grafana dashboards
 
-The existing `Transcendence` file provider provisions both `transcendence.json`
-and `websocket.json` into the Transcendence folder. The image copies the
+The `Transcendence` file provider provisions every JSON file of
+`provisioning/dashboards/` into the Transcendence folder: the application
+dashboards (`transcendence.json`, `websocket.json`, `matchmaking.json`) and the
+infrastructure ones (`overview.json`, `host.json`, `containers.json`,
+`postgres.json`, described in `DOC_MONITORING.md` at the repository root). The image copies the
 provisioning directory; rebuild and recreate Grafana after changing dashboards:
 
 ```sh
@@ -72,7 +75,7 @@ Metrics use the existing Prometheus registry and the provisioned `nestjs` scrape
 
 | Metric | Meaning |
 | --- | --- |
-| `games_finished` | Retained FINISHED game rows |
+| `games_finished` | Retained FINISHED game rows, aborted games excluded |
 | `matchmaking_queue_size` | Currently WAITING queue entries |
 | `puzzle_attempts{outcome="solved|unsolved"}` | Retained training sessions grouped by current solved state, including legacy rows; not submitted moves or retries |
 | `puzzle_move_submissions` | Sum of recorded move submissions (correct and incorrect) across retained sessions; legacy NULL measurements excluded |

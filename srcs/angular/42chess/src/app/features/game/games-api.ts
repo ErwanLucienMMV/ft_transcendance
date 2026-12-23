@@ -16,7 +16,8 @@ export interface TimeControl {
 }
 export interface TimeControlChoice extends TimeControl {
   label: string;
-  category: string;
+  /** A key of `play.categories`. */
+  category: TimeCategory;
 }
 export const TIME_CONTROLS: readonly TimeControlChoice[] = [
   { label: '3 + 2', category: 'Blitz', initialTime: 180_000, increment: 2_000 },
@@ -26,6 +27,20 @@ export const TIME_CONTROLS: readonly TimeControlChoice[] = [
   { label: '30 + 0', category: 'Classical', initialTime: 1_800_000, increment: 0 },
 ];
 
+export type TimeCategory = 'Bullet' | 'Blitz' | 'Rapid' | 'Classical';
+
+/**
+ * The usual family of a time control, from the expected length of a 40-move game:
+ * the starting time plus forty increments.
+ */
+export function timeCategory({ initialTime, increment }: TimeControl): TimeCategory {
+  const seconds = (initialTime + 40 * increment) / 1000;
+  if (seconds < 180) return 'Bullet';
+  if (seconds < 480) return 'Blitz';
+  if (seconds < 1500) return 'Rapid';
+  return 'Classical';
+}
+
 /** "10 + 0": minutes plus increment seconds, as the time control buttons read. */
 export function timeControlLabel({ initialTime, increment }: TimeControl): string {
   return `${initialTime / 60_000} + ${increment / 1000}`;
@@ -33,18 +48,15 @@ export function timeControlLabel({ initialTime, increment }: TimeControl): strin
 
 export interface BotChoice {
   difficulty: BotDifficulty;
-  label: string;
-  description: string;
 }
-/** Search limits come from srcs/bot/README.md; the backend owns the real settings. */
+/**
+ * Search limits and styles come from docs/bot.md; the backend owns the real settings. Names
+ * and descriptions are in `chess.bots` and `play.levels`.
+ */
 export const BOT_LEVELS: readonly BotChoice[] = [
-  { difficulty: 'EASY', label: 'Easy', description: 'Looks one move ahead. Good to learn.' },
-  { difficulty: 'MEDIUM', label: 'Medium', description: 'Looks three moves ahead.' },
-  {
-    difficulty: 'HARD',
-    label: 'Hard',
-    description: 'Looks five moves ahead and spots short mates.',
-  },
+  { difficulty: 'EASY' },
+  { difficulty: 'MEDIUM' },
+  { difficulty: 'HARD' },
 ];
 
 /** A REST game view has no move list; the realtime snapshot adds it. */
@@ -57,6 +69,7 @@ export interface GameHistoryItem {
   opponent: GamePlayer;
   outcome: 'WIN' | 'LOSS' | 'DRAW';
   reason: string | null;
+  rated: boolean;
   timeControl: TimeControl;
   moveCount: number;
   startedAt: string;
@@ -71,6 +84,14 @@ export interface LiveGame {
   timeControl: TimeControl;
   startedAt: string;
 }
+/** An invitation of the signed-in player that nobody accepted yet. */
+export interface WaitingGame {
+  id: string;
+  timeControl: TimeControl;
+  rated: boolean;
+  invitedOpponentId: string | null;
+  createdAt: string;
+}
 /** The backend's PaginatedResponse. */
 export interface Page<T> {
   items: T[];
@@ -84,12 +105,27 @@ export interface Page<T> {
 export class GamesApi {
   private readonly api = inject(ApiClient);
 
-  /** With an opponent, the free seat is reserved for them. */
+  /** With an opponent, the free seat is reserved for them. Casual unless `rated`. */
   create(
     timeControl: TimeControl,
     opponentId?: string,
+    rated = false,
   ): Observable<{ gameId: string; status: 'WAITING' }> {
-    return this.api.post('games', opponentId ? { timeControl, opponentId } : { timeControl });
+    return this.api.post('games', {
+      timeControl,
+      ...(opponentId ? { opponentId } : {}),
+      ...(rated ? { rated } : {}),
+    });
+  }
+
+  /** The signed-in player's open invitations, newest first. */
+  waiting(): Observable<{ games: WaitingGame[] }> {
+    return this.api.get('games/waiting');
+  }
+
+  /** Withdraws an invitation nobody accepted yet. */
+  cancel(id: string): Observable<void> {
+    return this.api.delete(`games/${encodeURIComponent(id)}`);
   }
 
   createBot(game: {

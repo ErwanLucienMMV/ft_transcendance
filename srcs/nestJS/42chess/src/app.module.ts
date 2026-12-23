@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ChessEngineService } from './chess/chess-engine.service.js';
@@ -16,31 +15,31 @@ import { ChatModule } from './chat/chat.module.js';
 import { RatingModule } from './rating/rating.module.js';
 import { PuzzlesModule } from './puzzles/puzzles.module.js';
 import { BotsModule } from './bots/bots.module.js';
-import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import { RateLimitModule } from './common/rate-limit.js';
 import { createValidationPipe } from './common/validation.js';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
 import { PresenceModule } from './presence/presence.module.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
 import { OAuthModule } from './oauth/oauth.module.js';
-
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+import { SocialModule } from './social/social.module.js';
+import { ProgressionModule } from './progression/progression.module.js';
+import { HealthModule } from './health/health.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot(configurationOptions),
+    RateLimitModule,
     DatabaseModule,
     PresenceModule,
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
-    ObserveModule.forRoot({
-      appKey: 'YOUR_APP_KEY',
-      appSecret: 'YOUR_APP_SECRET',
-      serviceId: '42chess',
-    }),
     MetricsModule,
+    HealthModule,
     AuthModule,
     OAuthModule,
     UsersModule,
+    SocialModule,
+    ProgressionModule,
     FriendsModule,
     GamesModule,
     MatchmakingModule,
@@ -56,6 +55,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ChessEngineService,
     { provide: APP_PIPE, useFactory: createValidationPipe },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
 export class AppModule {}
